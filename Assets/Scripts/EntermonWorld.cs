@@ -2,43 +2,112 @@ using UnityEngine;
 namespace Entermon {
     public static class World {
         public const int Width=24,Height=16;
-        public static bool Walkable(int k)=>k==0||k==1||k==4||k==10||k==13;
-        public static int[,] Create(int zone) {
-            var map=new int[Width,Height];
-            for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
-                bool border=x==0||x==Width-1||y==0||y==Height-1;
-                if(zone==0){
-                    if(border)map[x,y]=2;
-                    else if(x>=17&&x<=20&&y>=3&&y<=9)map[x,y]=3;
-                    else if(y==5||x==5||y==10)map[x,y]=1;
-                    else if((x*13+y*7)%11<2)map[x,y]=2;
-                    else if(x>9&&y>5&&(x+y)%3!=0)map[x,y]=4;
-                }else if(zone==1){
-                    map[x,y]=border?11:((x==8||x==15)&&y!=5&&y!=10&&y!=12?11:((x*7+y*13)%6==0?13:10));
-                }else if(zone==3){
-                    map[x,y]=border?2:((y==5||y==10||x==5||x==18)?1:((x*11+y*7)%13<2?2:4));
-                }else if(zone==4){
-                    map[x,y]=border?11:((x==9||x==16)&&y!=5&&y!=10?11:((x+y*3)%5==0?13:10));
-                }else {
-                    map[x,y]=border?11:10;
-                }
+        public const int Footprint=15,Bridge=16,Fence=17,Lamp=18,Garden=19,Rug=20,Bookshelf=21,Column=22,House=23;
+        public static bool Walkable(int k)=>k==0||k==1||k==4||k==10||k==13||k==Bridge||k==Lamp||k==Garden||k==Rug;
+        // Fixed authored layouts: tile geometry, collision and interaction coordinates are separate from art.
+        static readonly string[][] Layouts={
+            new string[]{
+                "TTTTTTTTTTTTTTTTTTTTTTTT",
+                "TTTTTTT.TTTTT.TTTTT..TTT",
+                "TTFFF.FFF.FFF......~~~~T",
+                "TTFHF.FMF.FSF.ggT.~~~~.T",
+                "T.l=========l=gg.~~~~..T",
+                "T.D========sD=ggT~~~~..T",
+                "T.=======N====gg..~~~~.T",
+                "TTDDDl=.D.DD==gg..~~~~.T",
+                "T.T.f==f.ggg==fT.~~~~..T",
+                "T..Tf==f.ggg=l===~~~~.lT",
+                "T.T..==..ggg====lBBBBBPT",
+                "T..T.==..ggg..ggg.~~~~.T",
+                "T.T..==..ggg..ggg..~~~~T",
+                "TT...==..ggg..ggg..~~~~T",
+                "T.TT.P..TT...TT.TT....TT",
+                "TTTTTTTTTTTTTTTTTTTTTTTT"
+            },
+            new string[]{
+                "########################",
+                "#iiiiiii#iiiiii#iiiiiii#",
+                "#iPiiiii#iqqqii#iiiiiii#",
+                "#iiiiiii#iqqqii#iqqqqii#",
+                "#iiciici#iqqqii#iqqqqii#",
+                "#iiiiMiiiiiiiiiiiqqqqii#",
+                "#iiiiiii#iiiiii#iqqqqii#",
+                "#iiciici#iciici#iiiiiii#",
+                "#iiiiiii#iiiiii#iciiici#",
+                "#iqqqqii#iiiiii#iiiiiii#",
+                "#iqqqqiiiiiiiiiiiiiiiii#",
+                "#iqqqqii#iiiiii#iiiiiii#",
+                "#iqqqqiiiiiiiiiiiqqqiAi#",
+                "#iiiiiii#iiiiii#icqqiii#",
+                "#iiiiiii#iiiiii#iiiiiii#",
+                "########################"
+            },
+            new string[]{
+                "########################",
+                "#iiLLiLLiiLLLLiiLLiLLii#",
+                "#iPiiiiiiiiiiiiiiiiiiii#",
+                "#iiiiMiiNiiiAiiiiiiiiii#",
+                "#iiciiiiiiiiiiiiiiiicii#",
+                "#iirrrrrrrrrrrrrrrrrrii#",
+                "#iiriiiiiiiiiiiiiiiirii#",
+                "#iirirrrrrrrrrrrrrririi#",
+                "#iirirrrrrrrrrrrrrririi#",
+                "#iiriiiiiiiiiiiiiiiirii#",
+                "#iirrrrrrrrrrrrrrrrrrii#",
+                "#iiciiiiiiiiiiiiiiiicii#",
+                "#iiLiiLiiLiiiiLiiLiiLii#",
+                "#iiFiiFiiFiiiiFiiFiiFii#",
+                "#iiiiiiiiiiiiiiiiiiiiii#",
+                "########################"
+            },
+            new string[]{
+                "TTTTTTTTTTTTTTTTTTTTTTTT",
+                "TT..T.TT.TT.T.T.T.T..TTT",
+                "T.P==.FFF.FFF..........T",
+                "T.===.FMF.FSF..gggggg..T",
+                "T.===l======l=.gggggT..T",
+                "T.DD==========.ggggggT.T",
+                "T.===l===N====Tgggggg..T",
+                "TTT.....D.D.==.gggggT..T",
+                "T.FFF....ggg==.gTgggg..T",
+                "T.FJF....ggg=l.......l.T",
+                "T.===....ggg=====l====PT",
+                "T........ggg..D........T",
+                "T...T....ggg...ggggg...T",
+                "T..T.....ggg...ggggg..TT",
+                "TTT....T.T...T.T..T..T.T",
+                "TTTTTTTTTTTTTTTTTTTTTTTT"
+            },
+            new string[]{
+                "########################",
+                "#iiiiiiii#iiiiii#iiiiii#",
+                "#iPiiiiii#qqqqqi#iiiiii#",
+                "#iiiiiiii#qqqqqi#qqqqqi#",
+                "#iiciiici#qqqqqi#qqqqqi#",
+                "#iiiiMiiiiiiiiiiiqqqqqi#",
+                "#iiiiiiii#iiiiii#qqqqqi#",
+                "#iiciiici#iciici#iiiiii#",
+                "#iiiiiiii#iiiiii#iciici#",
+                "#iqqqqqii#iiiiii#irrrri#",
+                "#iqqqqqiiiiiiiiiiirrrAi#",
+                "#iqqqqqii#iiiiii#irrrri#",
+                "#iqqqqqiiiiiiiiiiiciici#",
+                "#iiiiiiii#iiiiii#iiiiii#",
+                "#iiiiiiii#iiiiii#iiiiii#",
+                "########################"
             }
-            if(zone==0){
-                for(int y=2;y<=7;y++)for(int x=2;x<=8;x++)map[x,y]=1;
-                map[3,3]=5;map[4,3]=6;map[7,5]=7;map[6,3]=8;map[8,5]=9;
-                map[22,10]=12;map[5,14]=12;map[5,13]=1;map[21,10]=1;map[3,4]=1;
-            }else if(zone==1){
-                map[2,2]=12;map[21,12]=14;map[20,12]=10;
-                map[5,5]=6;map[5,6]=10;
-            }else if(zone==3){
-                for(int y=2;y<=7;y++)for(int x=2;x<=8;x++)map[x,y]=1;
-                map[2,2]=12;map[4,3]=6;map[6,3]=8;map[8,5]=9;map[22,10]=12;map[21,10]=1;
-            }else if(zone==4){
-                map[2,2]=12;map[5,5]=6;map[5,6]=10;map[21,10]=14;
-            }else {
-                map[2,2]=12;map[5,3]=6;map[8,3]=9;map[12,3]=14;
-            }
+        };
+        static int Decode(char c){switch(c){case '.':return 0;case '=':return 1;case 'T':return 2;case '~':return 3;case 'g':return 4;case 'H':return 5;case 'M':return 6;case 's':return 7;case 'S':return 8;case 'N':return 9;case 'i':return 10;case '#':return 11;case 'P':return 12;case 'q':return 13;case 'A':return 14;case 'F':return 15;case 'B':return 16;case 'f':return 17;case 'l':return 18;case 'D':return 19;case 'r':return 20;case 'L':return 21;case 'c':return 22;case 'J':return 23;default:throw new System.ArgumentException("Unknown map tile "+c);}}
+        public static int[,] Create(int zone){
+            var rows=Layouts[Mathf.Clamp(zone,0,4)];var map=new int[Width,Height];
+            for(int y=0;y<Height;y++){if(rows[y].Length!=Width)throw new System.InvalidOperationException("Invalid map width");for(int x=0;x<Width;x++)map[x,y]=Decode(rows[y][x]);}
             return map;
+        }
+        public static int Surface(int k,bool outdoor){
+            if(k==0||k==1||k==3||k==4||k==10||k==13)return k;
+            if(k==Bridge)return 3;
+            if(k==2||k==Fence||k==Garden)return 0;
+            return outdoor?1:10;
         }
         public static string Region(int zone,int x)=>zone==3?"Северный приют":zone==4?"Ледяное святилище":zone==1?"Кристальные руины":zone==2?"Дом исследователей":x>15?"Озёрная тропа":x>9?"Мшистая роща":"Долина истоков";
         static readonly int[] West={0,1,3,5,12,14,20};
