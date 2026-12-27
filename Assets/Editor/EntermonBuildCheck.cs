@@ -10,7 +10,7 @@ namespace Entermon {
         public void OnPreprocessBuild(BuildReport report) { Validate(); }
         [MenuItem("Entermon/Validate core")]
         public static void Validate() {
-            if(Rules.Dex.Length!=30) throw new BuildFailedException("Expected 30 species.");
+            if(Rules.Dex.Length!=60) throw new BuildFailedException("Expected 60 species.");
             for(int i=0;i<Rules.Dex.Length;i++){
                 var a=new Creature(i,3);
                 if(a.HP!=a.MaxHP||a.Energy!=10)throw new BuildFailedException("Creature initialization failed.");
@@ -20,11 +20,13 @@ namespace Entermon {
                 if(Rules.CaptureChance(a)<=full)throw new BuildFailedException("Capture scaling failed.");
                 if(i<6){var evolved=new Creature(i,8);if(!evolved.TryEvolve()||evolved.SpeciesId!=i+6||evolved.HP>evolved.MaxHP||evolved.TryEvolve())throw new BuildFailedException("Evolution failed.");}
                 if(i>=12&&i<18){var evolved=new Creature(i,10);if(!evolved.TryEvolve()||evolved.SpeciesId!=i+12||evolved.TryEvolve())throw new BuildFailedException("New evolution failed.");}
+                if(i>=30&&i<45){var evolved=new Creature(i,14);if(!evolved.TryEvolve()||evolved.SpeciesId!=i+15||evolved.TryEvolve())throw new BuildFailedException("Northern evolution failed.");}
                 if(i>=6&&a.TryEvolve())throw new BuildFailedException("Unexpected evolution.");
             }
             if(Rules.Multiplier(Element.Flame,Element.Nature)<=1f||Rules.Multiplier(Element.Flame,Element.Tide)>=1f)throw new BuildFailedException("Element rules failed.");
             if(!Array.Exists(EditorBuildSettings.scenes,s=>s.enabled&&s.path=="Assets/Scenes/Start.unity"))throw new BuildFailedException("Missing start scene.");
-            CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);
+            CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);CheckMap(3,3,2);CheckMap(4,3,2);
+            if(Effects.TickDamage(Condition.Burn,120)!=10||Effects.TickDamage(Condition.Poison,120)!=12||Effects.Duration(Condition.Stun)!=1||Effects.WeatherScale(Element.Frost,2)<=1)throw new BuildFailedException("Status or weather rules failed.");
             Debug.Log("Entermon: core rules, scene and map validation passed.");
         }
         static void CheckMap(int zone,int x,int y){
