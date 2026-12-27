@@ -43,6 +43,21 @@ namespace Entermon {
             else if(kind==9){E(t,32,68,14,5,new Color(.08f,.12f,.1f,.4f));R(t,23,56,7,13,ink);R(t,35,56,7,13,ink);Poly(t,ink,21,40,42,40,47,61,17,61);Poly(t,C("795a92"),23,42,40,42,44,59,20,59);E(t,32,34,14,14,ink);E(t,32,35,11,10,C("e5bd95"));R(t,20,22,24,7,C("4f405d"));R(t,23,32,4,10,C("4f405d"));R(t,37,32,4,10,C("4f405d"));R(t,27,34,2,3,ink);R(t,35,34,2,3,ink);R(t,29,45,6,4,gold);}
             else if(kind==11){R(t,4,28,56,44,ink);R(t,6,30,52,40,C("626879"));for(int y=31;y<70;y+=10){R(t,6,y,52,2,C("3d4658"));R(t,6,y+2,52,1,C("9297a1"));for(int x=8+(y%20==1?0:10);x<57;x+=20)R(t,x,y,2,10,C("454e60"));}R(t,4,26,56,5,stone);}
             else if(kind==12||kind==14){E(t,32,68,26,7,new Color(.07f,.13f,.2f,.45f));if(kind==12){E(t,32,38,25,31,ink);E(t,32,38,21,27,C("838a91"));E(t,32,39,16,22,C("29435f"));E(t,32,40,13,19,C("4d88a6"));E(t,32,40,9,15,C("a8dfdf"));R(t,7,38,8,29,stone);R(t,49,38,8,29,stone);for(int i=0;i<7;i++){int x=16+Hash(i,2,v)%32,y=18+Hash(i,3,v)%40;P(t,x,y,C("e5f6db"));}}else{Poly(t,ink,9,61,15,50,49,50,55,61,55,68,9,68);R(t,14,61,36,5,stone);Poly(t,C("396e88"),32,11,48,31,40,53,24,53,16,31);Poly(t,C("8ed4df"),32,11,32,39,24,53,16,31);Poly(t,C("d4f4e5"),32,11,40,31,32,39);}}
+            // Small architectural details fit the existing collision footprint.
+            if(kind==5||kind==6){
+                R(t,9,36,3,28,C("8b6b51"));R(t,52,36,3,28,C("8b6b51"));R(t,13,57,9,3,wood);R(t,43,57,9,3,wood);
+                for(int x=14;x<53;x+=32){R(t,x,58,7,3,C("426d4e"));for(int i=0;i<3;i++){P(t,x+i*2,57,C("eadbb3"));P(t,x+i*2+1,56,C("c87987"));}}
+                for(int i=0;i<4;i++){int x=26+i*3;R(t,x,53,1,13,C("ac8055"));}
+                R(t,22,68,20,3,C("b2a08a"));R(t,20,71,24,2,C("776e64"));
+                for(int i=0;i<5;i++){int x=16+i*7,y=21+(i%2)*5;L(t,x,y,x+3,y+1,1,C(snow?"e0eddf":"e09a7e"));}
+            }else if(kind==8){
+                R(t,7,53,50,3,gold);R(t,9,57,46,2,C("403d39"));for(int x=15;x<52;x+=9){R(t,x,60,1,8,C("b2875d"));}
+                for(int i=0;i<4;i++){int x=14+i*10;R(t,x,42,5,8,ink);R(t,x+1,43,3,6,C(i%2==0?"67b9bc":"d8b274"));R(t,x+1,41,3,2,gold);}
+                R(t,6,36,6,6,ink);R(t,7,37,4,4,C("ffde89"));
+            }else if(kind==12){
+                for(int i=0;i<5;i++){int x=10+i*11,y=28+Mathf.Abs(i-2)*8;R(t,x,y,3,2,C("d0c4a4"));}
+                L(t,22,38,32,28,1,C("e4f8e9"));L(t,32,28,42,38,1,C("e4f8e9"));L(t,42,38,32,50,1,C("e4f8e9"));L(t,32,50,22,38,1,C("e4f8e9"));
+            }else if(kind==11){for(int i=0;i<6;i++){int x=10+Hash(i,4,v)%43,y=37+Hash(i,6,v)%28;R(t,x,y,3,1,C("b0b0a7"));}}
             return Done(t);
         }
         internal static Texture2D Hero(int frame,int dir){
@@ -199,5 +214,20 @@ namespace Entermon {
             else{E(t,16,20,10,6,C("315d53"));E(t,15,19,9,5,C("648c5c"));L(t,16,19,22,15,1,C("b4c485"));E(t,12,16,4,3,C("e1a8bc"));E(t,12,15,2,2,C("f3d9d4"));}
             return Done(t);
         }
+        internal static Texture2D Icon(int kind){
+            var t=Tex(24,24);R(t,0,0,24,24,Color.clear);
+            Color ink=C("293247"),gold=C("eac987"),white=C("f5e6c6"),cyan=C("83d3d5");
+            switch(kind){
+            case 0: E(t,12,12,10,10,ink);E(t,12,12,8,8,C("b88746"));E(t,11,11,6,6,gold);R(t,11,6,2,12,C("ae7d41"));R(t,8,9,8,2,C("fff0b6"));break;
+            case 1: E(t,12,12,10,10,ink);E(t,12,12,8,8,C("6a779a"));E(t,11,8,6,4,C("ba9bdc"));R(t,4,11,16,2,ink);E(t,12,12,4,4,ink);E(t,12,12,2,2,white);break;
+            case 2: R(t,3,7,18,14,ink);R(t,5,9,14,10,C("458e91"));R(t,9,11,6,6,white);R(t,11,9,2,10,white);R(t,7,3,10,5,cyan);break;
+            case 3: E(t,12,12,5,5,gold);for(int i=0;i<8;i++){float a=i*Mathf.PI/4;L(t,12+Mathf.RoundToInt(Mathf.Cos(a)*7),12+Mathf.RoundToInt(Mathf.Sin(a)*7),12+Mathf.RoundToInt(Mathf.Cos(a)*10),12+Mathf.RoundToInt(Mathf.Sin(a)*10),2,gold);}break;
+            case 4: E(t,12,12,9,9,cyan);E(t,16,8,8,8,C("172b40"));P(t,20,15,white);break;
+            case 5: Gem(t,12,12,10,cyan,white,ink);break;
+            default: Poly(t,ink,3,4,20,4,20,16,12,22,3,16);Poly(t,cyan,5,6,18,6,18,15,12,19,5,15);L(t,8,11,11,14,2,white);L(t,11,14,16,9,2,white);break;
+            }
+            return Done(t);
+        }
+
     }
 }
