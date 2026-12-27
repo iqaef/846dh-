@@ -91,5 +91,28 @@ namespace Entermon {
             for(int y=0;y<32;y++)for(int x=0;x<32;x++){int cut=Mathf.Min(x,31-x)+Mathf.Min(y,31-y);if(cut<5)continue;int d=Mathf.Min(Mathf.Min(x,31-x),Mathf.Min(y,31-y));Color c=d==0?edge:d==1?gold:d==2?C("eee0b0"):d==3?shade:Color.Lerp(tint,shade,(pressed ? .45f : .12f)+y/90f);P(t,x,y,c);}
             R(t,6,4,20,1,Color.Lerp(tint,gold,.4f));R(t,6,27,20,1,shade);return Done(t);
         }
+        // Preserve the established silhouettes for non-starters, with a new two-pass pixel
+        // lighting and contour treatment. No interpolation or per-frame texture allocations.
+        internal static Texture2D RefineCreature(int id){
+            if(id<3)return Starter(id);
+            var source=Art.Monster(id);int w=source.width,h=source.height;
+            var t=Tex(w*2+4,h*2+4);R(t,0,0,t.width,t.height,Color.clear);
+            var pixels=source.GetPixels32();Color accent=ElementColor(Rules.Dex[id].Type);
+            Color32 At(int x,int y){return x<0||x>=w||y<0||y>=h?new Color32(0,0,0,0):pixels[(h-1-y)*w+x];}
+            bool Shadow(Color32 p)=>p.r==57&&p.g==73&&p.b==83;
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                Color32 p=At(x,y);if(p.a==0)continue;
+                if(Shadow(p)){R(t,2+x*2,2+y*2,2,2,new Color(.08f,.13f,.19f,.35f));continue;}
+                Color col=p;float lum=(p.r*.299f+p.g*.587f+p.b*.114f)/255f;
+                bool top=At(x,y-1).a==0,side=At(x-1,y).a==0,bottom=At(x,y+1).a==0;
+                Color baseColor=lum>.26f?Color.Lerp(col,accent,.11f):Color.Lerp(col,C("192b40"),.15f);
+                R(t,2+x*2,2+y*2,2,2,baseColor);
+                if(lum>.28f&&(top||side))R(t,2+x*2,2+y*2,2,1,Color.Lerp(baseColor,accent,.45f));
+                if(lum>.35f&&bottom)R(t,2+x*2,3+y*2,2,1,Color.Lerp(baseColor,C("1c344b"),.26f));
+                if(lum>.38f&&Hash(x,y,id)%13==0)P(t,2+x*2,2+y*2,Color.Lerp(baseColor,Color.white,.20f));
+            }
+            UnityEngine.Object.Destroy(source);return Done(t);
+        }
+
     }
 }
