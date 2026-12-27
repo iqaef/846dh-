@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 namespace Entermon {
-    internal static class Visuals {
+    internal static partial class Visuals {
         static Color C(string hex)=>Art.C(hex);
         static Texture2D Tex(int w,int h)=>new Texture2D(w,h,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
         static void P(Texture2D t,int x,int y,Color c){if(x>=0&&y>=0&&x<t.width&&y<t.height)t.SetPixel(x,t.height-1-y,c);}
