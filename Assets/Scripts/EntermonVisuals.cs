@@ -1,0 +1,95 @@
+using System;
+using UnityEngine;
+namespace Entermon {
+    internal static class Visuals {
+        static Color C(string hex)=>Art.C(hex);
+        static Texture2D Tex(int w,int h)=>new Texture2D(w,h,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+        static void P(Texture2D t,int x,int y,Color c){if(x>=0&&y>=0&&x<t.width&&y<t.height)t.SetPixel(x,t.height-1-y,c);}
+        static void R(Texture2D t,int x,int y,int w,int h,Color c){for(int j=Mathf.Max(0,y);j<Mathf.Min(t.height,y+h);j++)for(int i=Mathf.Max(0,x);i<Mathf.Min(t.width,x+w);i++)P(t,i,j,c);}
+        static void E(Texture2D t,int cx,int cy,int rx,int ry,Color c){if(rx<=0||ry<=0)return;for(int y=cy-ry;y<=cy+ry;y++)for(int x=cx-rx;x<=cx+rx;x++){float a=(x-cx)/(float)rx,b=(y-cy)/(float)ry;if(a*a+b*b<=1)P(t,x,y,c);}}
+        static void L(Texture2D t,int x,int y,int ex,int ey,int w,Color c){int dx=Mathf.Abs(ex-x),dy=-Mathf.Abs(ey-y),sx=x<ex?1:-1,sy=y<ey?1:-1,err=dx+dy;for(int i=0;i<2048;i++){R(t,x-w/2,y-w/2,w,w,c);if(x==ex&&y==ey)break;int e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}}
+        static void Poly(Texture2D t,Color c,params int[] pts){int n=pts.Length/2;if(n<3)return;int lo=t.height,hi=0;for(int i=0;i<n;i++){lo=Mathf.Min(lo,pts[i*2+1]);hi=Mathf.Max(hi,pts[i*2+1]);}var xs=new float[n];for(int y=Mathf.Max(0,lo);y<=Mathf.Min(hi,t.height-1);y++){int count=0;for(int i=0,j=n-1;i<n;j=i++){int ay=pts[i*2+1],by=pts[j*2+1];if((ay>y)==(by>y))continue;xs[count++]=pts[i*2]+(y-ay)*(pts[j*2]-pts[i*2])/(float)(by-ay);}Array.Sort(xs,0,count);for(int i=0;i+1<count;i+=2){int x=Mathf.CeilToInt(xs[i]);R(t,x,y,Mathf.FloorToInt(xs[i+1])-x+1,1,c);}}}
+        static int Hash(int x,int y,int seed){unchecked{uint h=(uint)(x*374761393+y*668265263+seed*69069);h=(h^(h>>13))*1274126177u;return (int)((h^(h>>16))&0x7fffffffu);}}
+        static Texture2D Done(Texture2D t){t.Apply();return t;}
+        internal static Color ElementColor(Element e){switch(e){case Element.Nature:return C("80c66e");case Element.Flame:return C("f28a53");case Element.Tide:return C("63c7e9");case Element.Stone:return C("b8a797");case Element.Spark:return C("f2ce63");case Element.Frost:return C("b7e9fa");case Element.Shadow:return C("b69be3");default:return C("f7e3a1");}}
+        internal static Texture2D Ground(int kind,int v,bool snow){
+            var t=Tex(32,32);Color baseC=snow?C("a5c8ce"):C("527b4c"),a=snow?C("d0e6e3"):C("75964d"),b=snow?C("719da9"):C("365a40");
+            if(kind==1){baseC=snow?C("b7b6a0"):C("ba9367");a=snow?C("d8d1b3"):C("e2be86");b=snow?C("909b96"):C("957450");}
+            if(kind==10||kind==11||kind==13){baseC=C("626678");a=C("8d929c");b=C("414658");}
+            if(kind==3){baseC=C("286c90");a=C("78cccf");b=C("194a73");}
+            R(t,0,0,32,32,baseC);
+            for(int i=0;i<115;i++){int x=Hash(i,4,v)%32,y=Hash(i,9,v)%32;Color cl=i%3==0?a:Color.Lerp(baseC,b,.5f);R(t,x,y,i%7==0?3:1,1,cl);}
+            if(kind==0||kind==4){for(int i=0;i<(kind==4?16:6);i++){int x=2+Hash(i,3,v)%28,y=4+Hash(i,8,v)%26;int h=kind==4?5+Hash(i,6,v)%6:3;L(t,x,y,x-2,y-h,1,b);L(t,x,y,x+2,y-h+1,1,a);R(t,x,y-2,1,3,b);if(kind==4)R(t,x+1,y-h,1,2,a);}if(v%3==0){E(t,7,23,2,1,b);P(t,7,21,C("f3d9a1"));P(t,8,22,C("f2efdc"));}}
+            if(kind==3){for(int i=0;i<13;i++){int x=Hash(i,7,0)%29,y=(Hash(i,8,0)%31+v*3)%32;R(t,x,y,4+i%4,1,i%3==0?a:b);if(i%3==0)R(t,x+1,y+1,2,1,C("c4e8d9"));}}
+            if(kind==10||kind==11||kind==13){for(int y=0;y<32;y+=8){R(t,0,y,32,1,b);R(t,0,y+1,32,1,a);for(int x=(y%16==0?0:8);x<32;x+=16)R(t,x,y,1,8,b);}if(kind==13){for(int i=0;i<3;i++){int x=8+i*7,y=15-i%2*4;Poly(t,C("355d75"),x-3,y+8,x-3,y,x,y-6,x+4,y,x+4,y+8);Poly(t,C("78c4d2"),x,y-6,x+4,y,x+1,y+7,x,y+1);L(t,x,y-4,x,y+3,1,C("e0f6e8"));}}}
+            return Done(t);
+        }
+        static void Tree(Texture2D t,int x,int y,int radius,bool snow,int seed){
+            Color ink=C("203b39"),trunk=C("574236"),light=C("a58050"),leaf=snow?C("597f85"):C("366447"),mid=snow?C("8fb9bb"):C("52894c"),hi=snow?C("d7e9de"):C("a8c867");
+            E(t,x,y+radius/2,radius,radius/3,new Color(.08f,.16f,.12f,.35f));
+            Poly(t,trunk,x-5,y+radius/2,x-2,y-8,x+4,y-8,x+7,y+radius/2,x+10,y+radius/2+3,x-11,y+radius/2+3);L(t,x+1,y-4,x+2,y+radius/2,2,light);
+            E(t,x,y-radius/4,radius,radius,ink);E(t,x,y-radius/4-1,radius-2,radius-2,leaf);
+            for(int i=0;i<18;i++){int dx=Hash(i,1,seed)%(radius*2)-radius,dy=Hash(i,2,seed)%(radius*2)-radius;if(dx*dx+dy*dy>radius*radius*.65f)continue;int rr=3+Hash(i,3,seed)%Mathf.Max(1,radius/3);E(t,x+dx,y-radius/4+dy,rr,rr-1,mid);E(t,x+dx-1,y-radius/4+dy-2,Mathf.Max(1,rr-2),Mathf.Max(1,rr-3),hi);}
+            for(int i=0;i<12;i++){int dx=Hash(i,5,seed)%(radius*2)-radius,dy=Hash(i,6,seed)%(radius*2)-radius;if(dx*dx+dy*dy<radius*radius*.6f)R(t,x+dx,y-radius/4+dy,2,1,i%3==0?hi:leaf);}
+        }
+        internal static Texture2D Object(int kind,int v,bool snow){
+            var t=Tex(64,80);R(t,0,0,64,80,Color.clear);Color ink=C("273642"),wood=C("72513c"),gold=C("d5ac6d"),stone=C("9d9a8b");
+            if(kind==2){Tree(t,32,39,26,snow,v+17);}
+            else if(kind==5||kind==6||kind==8){
+                E(t,32,69,29,8,new Color(.06f,.12f,.1f,.42f));
+                if(kind==8){R(t,7,32,50,37,ink);R(t,10,35,44,32,wood);R(t,12,49,40,4,gold);for(int i=0;i<5;i++){R(t,13+i*8,42,5,7,C(i%2==0?"87b8b0":"f0cc86"));R(t,14+i*8,42,2,2,C("e9edd6"));}Poly(t,ink,3,34,11,17,53,17,61,34);for(int i=0;i<8;i++){int x=6+i*7;Poly(t,C(i%2==0?"c86d55":"eed6a1"),x,34,x+4,18,x+10,18,x+7,34);}R(t,4,34,56,4,gold);R(t,10,55,3,15,ink);R(t,50,55,3,15,ink);}
+                else {R(t,8,31,48,38,ink);R(t,10,33,44,34,C("d0bea1"));R(t,10,59,44,8,C("a69583"));for(int y=36;y<65;y+=8)R(t,11,y,42,1,C("b2a08a"));R(t,25,48,14,20,ink);R(t,28,51,8,16,wood);P(t,34,59,gold);for(int x=13;x<48;x+=32){R(t,x,43,9,10,ink);R(t,x+1,44,7,8,C("7bb9c2"));R(t,x+4,44,1,8,C("e0d2b1"));}Poly(t,ink,3,34,12,13,51,13,61,34);Poly(t,C(kind==6?"a94f48":"655c87"),5,32,14,15,49,15,59,32);for(int y=17;y<33;y+=5){L(t,13-(y-17)/2,y,50+(y-17)/2,y,1,C("de8a70"));for(int x=16+(y%3)*3;x<51;x+=9)R(t,x,y+1,1,3,C("654a53"));}R(t,5,32,54,4,wood);R(t,42,7,8,13,ink);R(t,43,8,6,12,stone);if(snow)R(t,14,14,35,3,C("e2efea"));if(kind==6){R(t,22,32,20,15,ink);R(t,23,33,18,13,C("e4e6d3"));R(t,30,35,4,9,C("4b9d8b"));R(t,26,38,12,3,C("4b9d8b"));}}
+            }else if(kind==7){E(t,32,66,21,6,new Color(.08f,.12f,.1f,.38f));R(t,28,35,7,31,ink);R(t,29,35,4,31,wood);R(t,10,25,45,24,ink);R(t,12,27,41,20,gold);R(t,15,30,35,14,wood);L(t,20,34,45,34,2,gold);L(t,20,40,39,40,2,gold);}
+            else if(kind==9){E(t,32,68,14,5,new Color(.08f,.12f,.1f,.4f));R(t,23,56,7,13,ink);R(t,35,56,7,13,ink);Poly(t,ink,21,40,42,40,47,61,17,61);Poly(t,C("795a92"),23,42,40,42,44,59,20,59);E(t,32,34,14,14,ink);E(t,32,35,11,10,C("e5bd95"));R(t,20,22,24,7,C("4f405d"));R(t,23,32,4,10,C("4f405d"));R(t,37,32,4,10,C("4f405d"));R(t,27,34,2,3,ink);R(t,35,34,2,3,ink);R(t,29,45,6,4,gold);}
+            else if(kind==11){R(t,4,28,56,44,ink);R(t,6,30,52,40,C("626879"));for(int y=31;y<70;y+=10){R(t,6,y,52,2,C("3d4658"));R(t,6,y+2,52,1,C("9297a1"));for(int x=8+(y%20==1?0:10);x<57;x+=20)R(t,x,y,2,10,C("454e60"));}R(t,4,26,56,5,stone);}
+            else if(kind==12||kind==14){E(t,32,68,26,7,new Color(.07f,.13f,.2f,.45f));if(kind==12){E(t,32,38,25,31,ink);E(t,32,38,21,27,C("838a91"));E(t,32,39,16,22,C("29435f"));E(t,32,40,13,19,C("4d88a6"));E(t,32,40,9,15,C("a8dfdf"));R(t,7,38,8,29,stone);R(t,49,38,8,29,stone);for(int i=0;i<7;i++){int x=16+Hash(i,2,v)%32,y=18+Hash(i,3,v)%40;P(t,x,y,C("e5f6db"));}}else{Poly(t,ink,9,61,15,50,49,50,55,61,55,68,9,68);R(t,14,61,36,5,stone);Poly(t,C("396e88"),32,11,48,31,40,53,24,53,16,31);Poly(t,C("8ed4df"),32,11,32,39,24,53,16,31);Poly(t,C("d4f4e5"),32,11,40,31,32,39);}}
+            return Done(t);
+        }
+        internal static Texture2D Hero(int frame,int dir){
+            var t=Tex(32,44);R(t,0,0,32,44,Color.clear);Color ink=C("243345"),coat=C("376e91"),hi=C("78bbcb"),skin=C("edbd8e"),hair=C("60483b"),boot=C("293c50");int left=frame==1?2:0,right=frame==2?2:0;
+            E(t,16,39,12,4,new Color(.06f,.13f,.16f,.45f));R(t,8,28,7,11-left,ink);R(t,18,28,7,11-right,ink);R(t,10,29,4,8-left,coat);R(t,19,29,4,8-right,coat);R(t,6,37-left,10,4,boot);R(t,17,37-right,10,4,boot);R(t,8,37-left,6,1,hi);R(t,19,37-right,6,1,hi);
+            Poly(t,ink,9,17,23,17,28,28,25,34,7,34,4,28);Poly(t,coat,10,18,22,18,25,27,23,32,9,32,7,27);R(t,10,20,3,11,hi);R(t,6,24,4,6,skin);R(t,23,24,4,6,skin);R(t,14,19,4,13,C("e8d9ae"));R(t,12,30,9,2,ink);
+            E(t,16,12,13,12,ink);E(t,16,13,11,10,skin);R(t,7,7,18,5,hair);R(t,6,12,4,6,hair);R(t,22,12,4,6,hair);R(t,10,12,3,4,ink);R(t,20,12,3,4,ink);P(t,10,12,Color.white);P(t,20,12,Color.white);R(t,14,18,4,1,C("b87969"));
+            Poly(t,ink,3,9,7,2,23,2,29,9,26,13,6,13);Poly(t,coat,5,8,8,3,22,3,26,8,25,10,6,10);R(t,10,4,11,4,C("d9e7dc"));R(t,13,5,4,2,hi);R(t,19,10,11,2,ink);
+            if(dir==1){R(t,7,12,18,9,hair);R(t,8,19,16,13,ink);R(t,10,20,12,11,C("bd9258"));R(t,11,22,10,3,C("e6c27a"));R(t,14,25,4,4,woodColor());}
+            if(dir>=2){int x=dir==2?5:21;R(t,8,12,16,9,hair);R(t,x,12,7,8,skin);R(t,x+3,13,2,4,ink);R(t,dir==2?21:6,19,6,12,C("bd9258"));R(t,dir==2?21:6,20,5,3,C("e6c27a"));}
+            return Done(t);
+        }
+        static Color woodColor()=>C("79583d");
+        internal static Texture2D Starter(int id){
+            var t=Tex(80,80);R(t,0,0,80,80,Color.clear);Color ink=C("243344"),main=id==0?C("6ca65b"):id==1?C("d87142"):C("529ec8"),hi=id==0?C("c7de87"):id==1?C("ffd08a"):C("a5e5ea"),dark=Color.Lerp(main,ink,.5f),cream=C("f5e1b5");
+            E(t,40,72,32,5,new Color(.1f,.16f,.2f,.4f));
+            if(id==0){Poly(t,ink,48,52,52,25,61,13,71,4,76,23,74,40,63,55);Poly(t,main,50,51,54,26,62,15,71,7,73,23,71,39,62,52);Poly(t,hi,54,43,61,17,71,9,66,30);L(t,53,50,70,15,2,dark);L(t,61,34,70,31,1,hi);}
+            else if(id==1){Poly(t,ink,49,55,55,37,53,24,65,30,62,14,72,4,70,23,78,32,75,47,62,57);Poly(t,C("e35e36"),52,53,58,37,56,29,67,35,65,18,72,10,72,26,76,34,72,45,61,54);Poly(t,C("ffa64b"),58,51,61,34,67,39,69,20,74,34,69,45);Poly(t,C("ffe3a2"),61,49,67,39,70,31,71,41,67,47);}
+            else{Poly(t,ink,47,54,57,38,67,33,73,15,77,29,75,44,64,55);Poly(t,main,50,53,59,40,69,35,73,20,74,31,72,43,63,53);Poly(t,hi,61,43,70,36,73,24,73,34,67,47);}
+            E(t,43,51,22,17,ink);E(t,43,50,20,15,dark);E(t,42,47,19,13,main);E(t,38,42,12,6,hi);
+            for(int i=0;i<4;i++){int x=24+i*12;E(t,x,63,7,9,ink);E(t,x,62,5,7,i%2==0?main:dark);E(t,x-1,67,4,3,cream);L(t,x,66,x,69,1,dark);}
+            E(t,27,34,23,22,ink);E(t,27,33,21,20,main);E(t,23,28,17,13,hi);
+            if(id!=2){Poly(t,ink,9,27,3,5,12,8,24,21);Poly(t,main,10,24,6,8,13,12,21,22);Poly(t,cream,11,21,9,13,18,22);Poly(t,ink,32,20,43,4,49,8,48,29);Poly(t,main,35,21,44,8,46,11,45,26);Poly(t,cream,39,20,44,13,44,23);}
+            else{for(int j=0;j<3;j++){int y=18+j*8;Poly(t,ink,12,y+5,0,y-3,3,y-9,19,y);Poly(t,hi,12,y+3,3,y-4,5,y-6,16,y);Poly(t,ink,42,y+5,60,y-8,63,y-3,48,y+8);Poly(t,hi,44,y+4,60,y-5,59,y,48,y+5);}}
+            E(t,20,43,14,8,cream);E(t,32,43,10,7,cream);E(t,16,34,6,8,ink);E(t,17,34,4,6,id==0?C("477b3d"):id==1?C("a65d37"):C("615fa5"));E(t,15,31,2,2,Color.white);E(t,34,32,6,8,ink);E(t,34,33,4,6,id==2?C("615fa5"):dark);E(t,33,29,2,2,Color.white);E(t,25,41,3,2,ink);L(t,25,43,28,46,1,ink);L(t,28,46,33,43,1,ink);
+            if(id==0){Poly(t,ink,20,18,22,5,30,1,35,9,30,20);Poly(t,hi,23,17,24,7,30,3,32,10,28,17);for(int i=0;i<4;i++)Poly(t,dark,15+i*8,47,20+i*8,53,23+i*8,45);}
+            if(id==1){Poly(t,C("a84039"),18,19,22,6,28,14,36,4,38,14,32,22);Poly(t,C("ffbc61"),23,18,25,11,30,18,36,9,35,18);}
+            if(id==2){for(int i=0;i<7;i++)E(t,40+Hash(i,1,3)%17,42+Hash(i,2,3)%12,1,1,hi);}
+            return Done(t);
+        }
+        internal static Texture2D Arena(int zone){
+            var t=Tex(456,150);bool cave=zone==1||zone==4,snow=zone==3;Color top=C(cave?"182c46":snow?"779fba":"547ca2"),bottom=C(cave?"56738b":snow?"d9e4dc":"efcda3");
+            for(int y=0;y<150;y++)R(t,0,y,456,1,Color.Lerp(top,bottom,y/150f));
+            if(!cave){E(t,344,25,18,18,C("f8e6b6"));for(int i=0;i<9;i++){int x=Hash(i,1,8)%456,y=10+Hash(i,3,8)%30;E(t,x,y,24,5,C("d2c8bc"));E(t,x-5,y-2,15,6,C("ebd8c3"));}}
+            for(int layer=0;layer<3;layer++){Color cl=C(layer==0?"718da1":layer==1?"4f7887":"365d69");if(cave)cl=C(layer==0?"3b506b":layer==1?"34475e":"29394e");int[] p=new int[2*18];p[0]=0;p[1]=150;for(int i=0;i<16;i++){p[2+i*2]=i*31;p[3+i*2]=51+layer*16+Hash(i,layer,4)%29;}p[34]=456;p[35]=150;Poly(t,cl,p);}
+            if(!cave){for(int i=0;i<24;i++){int x=i*21,y=83+Hash(i,5,7)%17;Tree(t,x,y,11+Hash(i,6,7)%7,snow,i+100);}Poly(t,C("4d8c9d"),220,79,244,79,231,96,274,111,250,124,184,124,225,107,206,95);L(t,238,83,225,96,3,C("bce3d6"));}
+            else{for(int i=0;i<11;i++){int x=i*46+8,y=50+Hash(i,1,5)%31;Poly(t,C("25364d"),x-10,0,x+6,0,x+11,y,x+1,y+15);Poly(t,C("5f8da7"),x+3,15,x+7,y-4,x+1,y+7);}}
+            Color ground=C(cave?"52586c":snow?"a3b8b6":"68844e");R(t,0,112,456,38,ground);
+            for(int i=0;i<850;i++){int x=Hash(i,8,2)%456,y=112+Hash(i,7,3)%38;R(t,x,y,1+i%3,1,Color.Lerp(ground,C(i%2==0?"e0d7b3":"304e4d"),.25f));}
+            E(t,106,132,58,10,C("435b58"));E(t,106,130,54,8,C(cave?"8c899e":snow?"dce4d9":"a8b475"));E(t,367,110,51,9,C("435b58"));E(t,367,108,48,7,C(cave?"8c899e":snow?"dce4d9":"a8b475"));
+            if(!cave){for(int i=0;i<12;i++){int x=i<6?Hash(i,4,1)%34:422+Hash(i,4,1)%34;Tree(t,x,104+Hash(i,5,1)%25,13+Hash(i,6,1)%7,snow,300+i);}}
+            return Done(t);
+        }
+        internal static Texture2D Panel(Color tint,bool pressed=false){
+            var t=Tex(32,32);R(t,0,0,32,32,Color.clear);Color gold=C("c8a772"),edge=C("635844"),shade=C("101d2e");
+            for(int y=0;y<32;y++)for(int x=0;x<32;x++){int cut=Mathf.Min(x,31-x)+Mathf.Min(y,31-y);if(cut<5)continue;int d=Mathf.Min(Mathf.Min(x,31-x),Mathf.Min(y,31-y));Color c=d==0?edge:d==1?gold:d==2?C("eee0b0"):d==3?shade:Color.Lerp(tint,shade,(pressed ? .45f : .12f)+y/90f);P(t,x,y,c);}
+            R(t,6,4,20,1,Color.Lerp(tint,gold,.4f));R(t,6,27,20,1,shade);return Done(t);
+        }
+    }
+}
