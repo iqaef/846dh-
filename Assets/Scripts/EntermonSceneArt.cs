@@ -88,5 +88,20 @@ namespace Entermon {
             Poly(t,rim,24,8,40,24,24,40,8,24);Poly(t,core,24,11,37,24,24,37,11,24);
             Gem(t,24,24,8,core,rim,C(ice?"365b77":"76525c"));return Done(t);
         }
+        // Quiet framing with a thin metal edge and an inset enamel surface.
+        internal static Texture2D ScenePanel(Color tint,bool pressed=false){
+            var t=Tex(64,64);R(t,0,0,64,64,Color.clear);
+            Color ink=C("142733"),rim=C("9eaa98"),accent=C("e4d6ad"),baseColor=C("203746");
+            for(int y=0;y<64;y++)for(int x=0;x<64;x++){
+                int dx=Mathf.Min(x,63-x),dy=Mathf.Min(y,63-y),d=Mathf.Min(dx,dy);
+                if(dx+dy<6)continue;
+                Color c=d==0?ink:d==1?rim:d==2?Color.Lerp(ink,rim,.35f):Color.Lerp(tint,baseColor,(pressed ? .36f : .13f)+y/220f);
+                if(d==3&&y<8)c=Color.Lerp(c,accent,.2f);
+                P(t,x,y,c);
+            }
+            for(int j=0;j<4;j++){int x=j%2==0?6:57,y=j<2?6:57;P(t,x,y,accent);P(t,x+(j%2==0?1:-1),y,rim);P(t,x,y+(j<2?1:-1),rim);}
+            R(t,13,4,38,1,Color.Lerp(tint,accent,.22f));return Done(t);
+        }
+
     }
 }
