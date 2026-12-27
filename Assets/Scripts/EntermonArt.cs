@@ -20,18 +20,21 @@ namespace Entermon
             if(kind==4){for(int i=0;i<7;i++){int x=(i*5+variant)%14,y=4+(i*7+variant)%12;Box(t,x,y-3,1,4,dark);Set(t,x+1,y-2,light);Set(t,x-1,y-1,C("9cbd70"));}}
             if(kind==5){Box(t,1,5,14,10,C("d0c0a3"));Box(t,2,1,12,6,C("834e53"));Box(t,1,5,14,2,C("b66b59"));Box(t,6,9,4,6,C("493c49"));Box(t,2,8,3,3,C("72aeb6"));Box(t,11,8,3,3,C("72aeb6"));}
             if(kind==6){Box(t,2,3,12,11,C("34465a"));Box(t,3,2,10,9,C("a9c7bc"));Box(t,5,5,6,3,C("4a8f84"));Box(t,7,4,2,5,C("dcecb8"));Box(t,5,6,6,1,C("dcecb8"));}
+            if(kind==8){Box(t,1,7,14,9,C("88644f"));Box(t,1,4,14,4,C("e5c783"));for(int i=1;i<15;i+=4)Box(t,i,4,2,4,C("b66b59"));Box(t,4,10,8,2,C("edce92"));}
+            if(kind==9){Ellipse(t,8,13,5,2,C("28483f"));Box(t,5,7,6,6,C("765b86"));Box(t,4,2,8,6,C("302e45"));Box(t,5,3,6,4,C("edc49f"));Set(t,6,5,C("382e43"));Set(t,9,5,C("382e43"));Box(t,5,13,2,2,C("263243"));Box(t,9,13,2,2,C("263243"));}
             if(kind==7){Box(t,6,4,3,10,C("694b3e"));Box(t,2,2,12,6,C("d3b77b"));Box(t,3,3,10,4,C("846d50"));Box(t,5,4,6,1,C("e8d4a0"));}
             t.Apply();return t;
         }
-        internal static Texture2D Hero()
+        internal static Texture2D Hero(int frame=0)
         {
             var t=Tex(16,20);Box(t,0,0,16,20,Color.clear);
-            Ellipse(t,8,18,6,2,C("254b49"));Box(t,4,12,3,7,C("28394d"));Box(t,9,12,3,7,C("28394d"));Box(t,3,17,5,2,C("172837"));Box(t,9,17,5,2,C("172837"));
+            Ellipse(t,8,18,6,2,C("254b49"));Box(t,4,12,3,7,C("28394d"));Box(t,9,12,3,7,C("28394d"));Box(t,3,17-(frame==1?2:0),5,2,C("172837"));Box(t,9,17-(frame==2?2:0),5,2,C("172837"));
             Box(t,4,7,8,8,C("203e50"));Box(t,5,8,6,6,C("d3a66c"));Box(t,2,9,3,5,C("4c7780"));Box(t,12,9,2,5,C("4c7780"));Box(t,6,10,3,5,C("477a81"));
             Box(t,4,1,8,7,C("44374a"));Box(t,5,3,6,5,C("f1c49b"));Box(t,3,1,10,3,C("535c70"));Box(t,4,0,8,2,C("83a6a4"));Box(t,10,3,4,1,C("83a6a4"));Set(t,6,5,C("273643"));Set(t,10,5,C("273643"));t.Apply();return t;
         }
         internal static Texture2D Monster(int id)
         {
+            if(id>=6)return Evolved(id-6);
             string[] mains={"6dba78","cf694b","61a5d0","8c879c","dfbe57","8eae63"};
             string[] lights={"b5df8d","ffc17a","a7e8e4","c3c4cf","fff0a0","d9d994"};
             string[] accents={"427b59","f3a14c","4176a6","5a546f","ad794c","59816d"};
@@ -49,5 +52,37 @@ namespace Entermon
             if(id==5){Ellipse(t,9,4,7,3,edge);Ellipse(t,9,3,6,2,light);Set(t,7,3,main);Set(t,12,3,main);}
             t.Apply();return t;
         }
+        static Texture2D Evolved(int id)
+        {
+            var t=Tex(40,40);Box(t,0,0,40,40,Color.clear);
+            string[] main={"588d57","cc5744","3d91b5","6e647c","c69b42","889b51"};
+            string[] high={"b8dc8f","ffbe67","b4e6df","c9c4d6","ffe5a0","e4d6a0"};
+            string[] low={"365b47","713a49","345977","423a56","83643f","536b50"};
+            Color a=C(main[id]),b=C(high[id]),d=C(low[id]),o=C("202d3b");
+            Ellipse(t,20,36,17,3,C("394953"));
+            if(id==0){for(int i=0;i<5;i++){int x=7+i*6;Box(t,x,4+i%2*3,3,20,o);Ellipse(t,x+1,7+i%2*3,4,5,d);Ellipse(t,x,5+i%2*3,3,4,b);}Ellipse(t,32,20,6,9,d);}
+            if(id==1){for(int i=0;i<6;i++){int x=5+i*6;Ellipse(t,x,12+(i%2)*3,4,11,o);Ellipse(t,x,13+(i%2)*3,3,9,a);Ellipse(t,x,9+(i%2)*3,2,5,b);}Ellipse(t,33,23,5,10,b);}
+            if(id==2){Ellipse(t,30,17,8,13,o);Ellipse(t,30,17,7,12,d);Ellipse(t,31,11,5,6,b);Ellipse(t,5,21,5,8,a);}
+            if(id==3){for(int i=0;i<5;i++){int x=6+6*i;int y=4+(i%2)*5;Box(t,x,y,5,20,o);Box(t,x+1,y+1,3,17,b);Box(t,x+2,y+2,1,12,a);}}
+            if(id==4){Ellipse(t,5,19,5,14,o);Ellipse(t,5,18,4,12,a);Ellipse(t,34,19,5,14,o);Ellipse(t,34,18,4,12,a);for(int i=0;i<4;i++){Box(t,2+i*2,8+i*3,2,12,b);Box(t,36-i*2,8+i*3,2,12,b);}Box(t,18,2,4,16,b);}
+            if(id==5){Ellipse(t,20,11,18,10,o);Ellipse(t,20,10,17,9,a);Ellipse(t,17,7,12,5,b);for(int i=0;i<6;i++)Ellipse(t,7+i*5,9+(i%2)*4,2,2,d);Box(t,15,12,10,14,b);}
+            Ellipse(t,21,25,12,10,o);Ellipse(t,21,24,11,9,a);Ellipse(t,18,22,8,5,b);Box(t,10,30,7,6,o);Box(t,25,30,7,6,o);Box(t,11,30,5,4,d);Box(t,26,30,5,4,d);
+            Ellipse(t,15,17,9,8,o);Ellipse(t,15,16,8,7,a);Ellipse(t,13,13,5,3,b);Box(t,9,16,3,4,o);Box(t,18,16,3,4,o);Set(t,9,16,Color.white);Set(t,18,16,Color.white);Box(t,13,21,4,1,d);
+            t.Apply();return t;
+        }
+        internal static Texture2D Arena()
+        {
+            var t=Tex(228,75);var sky=C("8dbeb1");var fog=C("b4d2b5");var far=C("648c80");var near=C("3b6559");
+            for(int y=0;y<75;y++)Box(t,0,y,228,1,Color.Lerp(sky,C("d0cfa0"),y/75f));
+            Ellipse(t,179,12,8,8,C("f1e2b2"));
+            for(int i=0;i<10;i++){int x=i*27;Ellipse(t,x,38+(i%3)*3,28,18,far);Ellipse(t,x+6,44+(i%2)*3,24,11,fog);}
+            Box(t,0,49,228,26,C("64845e"));
+            for(int i=0;i<16;i++){int x=i*15;Ellipse(t,x,44+(i%3)*2,9,12,near);Ellipse(t,x-1,39+(i%3)*2,6,7,C("4c7864"));Box(t,x,46,2,6,C("344f46"));}
+            Ellipse(t,53,66,34,7,C("476a54"));Ellipse(t,53,65,31,5,C("91a878"));
+            Ellipse(t,181,57,29,6,C("476a54"));Ellipse(t,181,56,26,4,C("91a878"));
+            for(int i=0;i<100;i++){int x=(i*37)%228,y=54+(i*19)%21;Set(t,x,y,C(i%2==0?"87a477":"486a54"));}
+            t.Apply();return t;
+        }
+
     }
 }
