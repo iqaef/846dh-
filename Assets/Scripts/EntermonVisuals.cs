@@ -93,26 +93,105 @@ namespace Entermon {
         }
         // Preserve the established silhouettes for non-starters, with a new two-pass pixel
         // lighting and contour treatment. No interpolation or per-frame texture allocations.
+        static void Gem(Texture2D t,int x,int y,int size,Color main,Color hi,Color ink){
+            Poly(t,ink,x,y-size,x+size/2+1,y,x,y+size,x-size/2-1,y);
+            Poly(t,main,x,y-size+2,x+size/2-1,y,x,y+size-2,x-size/2+1,y);
+            Poly(t,hi,x,y-size+2,x,y,x-size/2+1,y);
+        }
+        static void Eye(Texture2D t,int x,int y,Color iris,Color ink,int size=5){
+            E(t,x,y,size,size+1,ink);E(t,x,y+1,size-2,size-1,iris);E(t,x-1,y-2,2,2,Color.white);P(t,x+1,y+3,Color.Lerp(iris,Color.white,.6f));
+        }
+        static void Fur(Texture2D t,int x,int y,int rx,int ry,Color ink,Color dark,Color mid,Color hi){
+            E(t,x,y,rx,ry,ink);E(t,x,y,rx-2,ry-2,dark);E(t,x-1,y-2,rx-3,ry-3,mid);E(t,x-rx/4,y-ry/3,Mathf.Max(1,rx/2),Mathf.Max(1,ry/3),hi);
+        }
+        static int Archetype(int id){
+            int root=id>=45?id-15:id>=24&&id<30?id-12:id>=6&&id<12?id-6:id;
+            switch(root){case 0:case 1:case 12:case 16:case 21:case 30:case 34:case 40:return 0;
+            case 4:case 20:case 33:case 38:case 44:return 1;
+            case 3:case 15:case 19:case 23:case 41:case 43:return 2;
+            case 2:case 13:case 17:case 22:case 31:case 42:return 3;
+            case 5:case 14:case 36:case 39:return 4;
+            default:return 5;}
+        }
         internal static Texture2D RefineCreature(int id){
             if(id<3)return Starter(id);
-            var source=Art.Monster(id);int w=source.width,h=source.height;
-            var t=Tex(w*2+4,h*2+4);R(t,0,0,t.width,t.height,Color.clear);
-            var pixels=source.GetPixels32();Color accent=ElementColor(Rules.Dex[id].Type);
-            Color32 At(int x,int y){return x<0||x>=w||y<0||y>=h?new Color32(0,0,0,0):pixels[(h-1-y)*w+x];}
-            bool Shadow(Color32 p)=>p.r==57&&p.g==73&&p.b==83;
-            for(int y=0;y<h;y++)for(int x=0;x<w;x++){
-                Color32 p=At(x,y);if(p.a==0)continue;
-                if(Shadow(p)){R(t,2+x*2,2+y*2,2,2,new Color(.08f,.13f,.19f,.35f));continue;}
-                Color col=p;float lum=(p.r*.299f+p.g*.587f+p.b*.114f)/255f;
-                bool top=At(x,y-1).a==0,side=At(x-1,y).a==0,bottom=At(x,y+1).a==0;
-                Color baseColor=lum>.26f?Color.Lerp(col,accent,.11f):Color.Lerp(col,C("192b40"),.15f);
-                R(t,2+x*2,2+y*2,2,2,baseColor);
-                if(lum>.28f&&(top||side))R(t,2+x*2,2+y*2,2,1,Color.Lerp(baseColor,accent,.45f));
-                if(lum>.35f&&bottom)R(t,2+x*2,3+y*2,2,1,Color.Lerp(baseColor,C("1c344b"),.26f));
-                if(lum>.38f&&Hash(x,y,id)%13==0)P(t,2+x*2,2+y*2,Color.Lerp(baseColor,Color.white,.20f));
+            var t=Tex(96,96);R(t,0,0,96,96,Color.clear);
+            var species=Rules.Dex[id];bool evolved=Rules.IsEvolved(id);int shape=Archetype(id);
+            Color ink=C("203040"),main=Color.Lerp(ElementColor(species.Type),C("53627a"),.24f),dark=Color.Lerp(main,ink,.5f),hi=Color.Lerp(main,C("fff0c8"),.55f),cream=C("ebdab7");
+            main=Color.Lerp(main,C(id%3==0?"8581b1":id%3==1?"ba9f75":"77a8a2"),.12f);
+            E(t,48,87,evolved?38:32,5,new Color(.07f,.13f,.19f,.35f));
+            switch(shape){
+            case 0:
+                // Quadruped, large tail, distinct ears and paws.
+                Poly(t,ink,58,66,70,46,71,26,81,12,89,29,86,52,75,71);
+                Poly(t,main,61,64,73,45,74,27,81,16,86,30,83,51,74,67);
+                Poly(t,hi,74,43,78,27,81,19,83,32,80,40);
+                Fur(t,56,61,27,19,ink,dark,main,hi);
+                for(int i=0;i<4;i++){int x=25+i*14;Fur(t,x,76,8,11,ink,dark,main,hi);R(t,x-3,80,6,3,cream);P(t,x,81,dark);}
+                Poly(t,ink,19,37,8,9,20,13,35,29);Poly(t,main,20,33,12,14,20,18,31,29);
+                Poly(t,cream,19,28,15,19,26,28);
+                Poly(t,ink,42,29,57,9,62,20,57,43);Poly(t,main,45,30,56,14,59,21,55,39);Poly(t,hi,50,27,55,19,55,32);
+                Fur(t,35,43,27,24,ink,dark,main,hi);E(t,25,55,15,8,cream);E(t,43,55,11,8,cream);
+                Eye(t,24,42,main,ink,7);Eye(t,43,41,main,ink,6);E(t,33,53,4,3,ink);L(t,33,56,39,58,1,ink);
+                for(int i=0;i<3;i++){int x=51+i*8;L(t,x,52,x+3,59,2,hi);}
+                break;
+            case 1:
+                // Winged creatures, feathers shaped separately from the body.
+                for(int i=0;i<5;i++){int y=18+i*9;Poly(t,ink,43,48,6+i*3,y,9+i*3,y+17,28+i*2,61);Poly(t,i%2==0?main:dark,42,49,10+i*3,y+4,13+i*3,y+16,29+i*2,58);L(t,15+i*3,y+10,33,51,2,hi);
+                Poly(t,ink,54,49,90-i*3,y,87-i*3,y+18,66-i*2,61);Poly(t,i%2==0?main:dark,56,49,86-i*3,y+4,83-i*3,y+16,65-i*2,58);}
+                Poly(t,ink,38,64,27,84,47,78,60,85,57,64);Poly(t,main,40,65,33,80,47,73,56,80,54,66);
+                Fur(t,48,57,18,26,ink,dark,main,hi);E(t,45,63,9,13,cream);Fur(t,48,32,20,19,ink,dark,main,hi);
+                Eye(t,39,31,main,ink,6);Eye(t,56,31,main,ink,6);Poly(t,ink,43,40,56,40,50,50);Poly(t,C("dfad62"),45,41,54,41,50,47);
+                L(t,41,77,36,82,3,ink);L(t,55,77,60,82,3,ink);break;
+            case 2:
+                // Armored construct with faceted plates and individual joints.
+                for(int i=0;i<5;i++){int x=17+i*14,y=15+(i%2)*8;Gem(t,x,y+10,14,main,hi,ink);}
+                Fur(t,48,49,30,25,ink,dark,main,hi);
+                for(int i=0;i<3;i++){int x=28+i*20;Poly(t,ink,x-10,32,x,23,x+10,32,x+11,49,x,58,x-11,49);Poly(t,main,x-8,33,x,26,x+8,33,x+9,47,x,54,x-9,47);L(t,x-7,35,x,28,2,hi);}
+                Fur(t,13,60,11,19,ink,dark,main,hi);Fur(t,83,60,11,19,ink,dark,main,hi);Fur(t,30,74,13,13,ink,dark,main,hi);Fur(t,66,74,13,13,ink,dark,main,hi);
+                Poly(t,ink,28,52,38,44,58,44,68,52,65,70,31,70);Poly(t,dark,31,53,40,47,56,47,65,53,62,67,34,67);
+                R(t,36,54,9,5,hi);R(t,52,54,9,5,hi);Gem(t,48,70,8,main,hi,ink);break;
+            case 3:
+                // Amphibious or floating body, translucent fins and curled tail.
+                for(int i=0;i<5;i++){int x=17+i*15;L(t,x,57,x+(i%2==0?6:-6),78,8,ink);L(t,x,57,x+(i%2==0?6:-6),77,5,dark);E(t,x+(i%2==0?6:-6),79,4,5,hi);}
+                for(int i=0;i<3;i++){int y=24+i*10;Poly(t,ink,27,y,4,y-10,5,y+7,27,y+13);Poly(t,hi,25,y+1,8,y-6,9,y+5,25,y+10);Poly(t,ink,69,y,92,y-10,91,y+7,69,y+13);Poly(t,main,71,y+1,88,y-6,87,y+5,71,y+10);}
+                Fur(t,48,45,28,28,ink,dark,main,hi);E(t,47,61,20,9,cream);Eye(t,35,43,main,ink,7);Eye(t,61,43,main,ink,7);L(t,43,56,48,59,1,ink);L(t,48,59,54,56,1,ink);
+                for(int i=0;i<9;i++){int x=26+Hash(i,4,id)%44,y=24+Hash(i,5,id)%12;E(t,x,y,2,1,hi);}break;
+            case 4:
+                // Fungal / botanical creature with petals, roots and spotted crown.
+                for(int i=0;i<5;i++){int x=20+i*14;L(t,x,65,x-4+i,82,9,ink);L(t,x,65,x-4+i,80,6,dark);}
+                Fur(t,48,58,23,23,ink,dark,main,hi);
+                for(int i=0;i<6;i++){int x=12+i*14,y=32+(i%2)*3;E(t,x,y,13,18,ink);E(t,x,y,11,16,main);E(t,x-2,y-5,6,7,hi);}
+                E(t,48,27,34,22,ink);E(t,48,25,32,19,main);E(t,43,19,22,10,hi);for(int i=0;i<9;i++){int x=22+Hash(i,3,id)%52,y=14+Hash(i,4,id)%20;E(t,x,y,3+i%2,2,cream);}
+                E(t,48,52,18,12,cream);Eye(t,40,51,main,ink,5);Eye(t,56,51,main,ink,5);L(t,45,59,51,59,2,dark);break;
+            default:
+                // Insect / spectral creature with segmented wings and antennae.
+                for(int i=0;i<3;i++){int y=32+i*13;E(t,24,y,20-i*3,13,ink);E(t,23,y,17-i*3,10,main);L(t,10+i*2,y,38,y+3,1,hi);E(t,72,y,20-i*3,13,ink);E(t,73,y,17-i*3,10,dark);L(t,58,y+3,85-i*2,y,1,hi);}
+                for(int i=0;i<3;i++)Fur(t,48,68-i*14,15+i,15,ink,dark,main,hi);
+                Fur(t,48,28,22,19,ink,dark,main,hi);Eye(t,38,27,main,ink,7);Eye(t,58,27,main,ink,7);L(t,38,15,30,5,3,ink);L(t,58,15,66,5,3,ink);E(t,30,5,4,4,hi);E(t,66,5,4,4,hi);break;
             }
-            UnityEngine.Object.Destroy(source);return Done(t);
+            // Species-specific crests. Evolved forms gain larger crests and a chest jewel.
+            int crest=id%4;
+            if(crest==0||evolved){for(int i=0;i<(evolved?5:3);i++){int x=29+i*(evolved?9:13);Gem(t,x,15+(i%2)*5,evolved?10:7,main,hi,ink);}}
+            else if(crest==1){Poly(t,ink,39,19,43,4,50,11,60,4,57,24);Poly(t,hi,42,18,44,8,50,15,56,9,54,22);}
+            else if(crest==2){E(t,48,12,10,7,ink);E(t,48,11,8,5,hi);E(t,48,11,4,3,main);}
+            else {L(t,39,14,28,3,3,ink);L(t,57,14,68,3,3,ink);E(t,28,4,4,3,hi);E(t,68,4,4,3,hi);}
+            if(evolved){Gem(t,48,67,8,main,hi,ink);for(int i=0;i<4;i++){int x=14+i*23;P(t,x,15+(i%2)*12,hi);R(t,x-1,16+(i%2)*12,3,1,hi);}}
+            return Done(t);
         }
-
+        internal static Texture2D LightMask(){
+            var t=Tex(128,80);for(int y=0;y<80;y++)for(int x=0;x<128;x++){float nx=(x-63.5f)/63.5f,ny=(y-39.5f)/39.5f;float d=nx*nx+ny*ny;P(t,x,y,new Color(.025f,.055f,.1f,Mathf.Clamp01((d-.30f)*.38f)));}return Done(t);
+        }
+        internal static Texture2D Glow(){
+            var t=Tex(64,64);for(int y=0;y<64;y++)for(int x=0;x<64;x++){float dx=(x-31.5f)/31.5f,dy=(y-31.5f)/31.5f;float a=Mathf.Clamp01(1-dx*dx-dy*dy);P(t,x,y,new Color(1,1,1,a*a*.7f));}return Done(t);
+        }
+        internal static Texture2D Decor(int kind,int seed,bool snow){
+            var t=Tex(32,32);R(t,0,0,32,32,Color.clear);Color dark=C("304c42"),mid=C(snow?"7b9da7":"557a45"),hi=C(snow?"e0eddf":"a6be69");
+            if(kind==0){for(int i=0;i<5;i++){int x=5+Hash(i,1,seed)%23,y=13+Hash(i,2,seed)%13;L(t,x,y+4,x,y,1,dark);E(t,x,y,2,2,C(i%2==0?"e8d8c5":"dca7ce"));P(t,x,y,C("e5c16e"));}}
+            else if(kind==1){E(t,16,23,12,5,new Color(.08f,.13f,.12f,.35f));Poly(t,dark,4,23,8,12,21,10,28,21,21,25,9,26);Poly(t,C("82928d"),7,22,11,14,21,12,25,20,20,24,10,24);Poly(t,hi,11,14,21,12,18,17,9,19);}
+            else if(kind==2){E(t,16,22,13,5,new Color(.08f,.13f,.12f,.35f));for(int i=0;i<6;i++){int x=7+i*4,y=16+(i%2)*3;E(t,x,y,6,6,dark);E(t,x,y-1,5,5,mid);E(t,x-1,y-3,3,2,hi);if(i%2==0)P(t,x,y,C("c86258"));}}
+            else{E(t,16,20,10,6,C("315d53"));E(t,15,19,9,5,C("648c5c"));L(t,16,19,22,15,1,C("b4c485"));E(t,12,16,4,3,C("e1a8bc"));E(t,12,15,2,2,C("f3d9d4"));}
+            return Done(t);
+        }
     }
 }
