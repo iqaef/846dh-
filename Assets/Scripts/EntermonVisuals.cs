@@ -80,10 +80,17 @@ namespace Entermon {
             for(int layer=0;layer<3;layer++){Color cl=C(layer==0?"718da1":layer==1?"4f7887":"365d69");if(cave)cl=C(layer==0?"3b506b":layer==1?"34475e":"29394e");int[] p=new int[2*18];p[0]=0;p[1]=150;for(int i=0;i<16;i++){p[2+i*2]=i*31;p[3+i*2]=51+layer*16+Hash(i,layer,4)%29;}p[34]=456;p[35]=150;Poly(t,cl,p);}
             if(!cave){for(int i=0;i<24;i++){int x=i*21,y=83+Hash(i,5,7)%17;Tree(t,x,y,11+Hash(i,6,7)%7,snow,i+100);}Poly(t,C("4d8c9d"),220,79,244,79,231,96,274,111,250,124,184,124,225,107,206,95);L(t,238,83,225,96,3,C("bce3d6"));}
             else{for(int i=0;i<11;i++){int x=i*46+8,y=50+Hash(i,1,5)%31;Poly(t,C("25364d"),x-10,0,x+6,0,x+11,y,x+1,y+15);Poly(t,C("5f8da7"),x+3,15,x+7,y-4,x+1,y+7);}}
-            Color ground=C(cave?"52586c":snow?"a3b8b6":"68844e");R(t,0,112,456,38,ground);
+            if(zone==2){
+                R(t,0,0,456,112,C("4b4857"));for(int y=4;y<112;y+=15){R(t,0,y,456,1,C("726977"));for(int x=(y%30==4?0:15);x<456;x+=30)R(t,x,y,1,15,C("353c50"));}
+                for(int i=0;i<5;i++){int x=26+i*96;R(t,x,16,45,91,C("272c3e"));R(t,x+3,19,39,85,C("80604b"));for(int shelf=0;shelf<4;shelf++){int y=24+shelf*20;for(int book=0;book<7;book++){int xx=x+5+book*5;R(t,xx,y+Hash(book,shelf,i)%5,4,13,C((book+shelf)%3==0?"b0ad71":(book+shelf)%3==1?"6c9395":"a36d62"));}R(t,x+3,y+14,39,3,C("b79168"));}}
+            }else if(!cave&&!snow){
+                // Ruined stone arches overlooking the river valley.
+                int x=282;R(t,x,60,8,35,C("647783"));R(t,x+38,60,8,35,C("647783"));E(t,x+23,59,23,21,C("647783"));E(t,x+23,61,15,14,C("557786"));R(t,x+9,60,28,18,C("557786"));R(t,x,83,8,12,C("526671"));R(t,x+38,83,8,12,C("526671"));L(t,x+2,57,x+14,43,2,C("a1a7a5"));L(t,x+24,39,x+40,51,2,C("a1a7a5"));
+            }else if(zone==4){for(int i=0;i<7;i++){int x=32+i*63,y=90+Hash(i,4,8)%17;Gem(t,x,y-19,17,C("70a8be"),C("e2f5ee"),C("2e4767"));}}
+            Color ground=C(zone==2?"8e7965":cave?"52586c":snow?"a3b8b6":"68844e");R(t,0,112,456,38,ground);
             for(int i=0;i<850;i++){int x=Hash(i,8,2)%456,y=112+Hash(i,7,3)%38;R(t,x,y,1+i%3,1,Color.Lerp(ground,C(i%2==0?"e0d7b3":"304e4d"),.25f));}
             E(t,106,132,58,10,C("435b58"));E(t,106,130,54,8,C(cave?"8c899e":snow?"dce4d9":"a8b475"));E(t,367,110,51,9,C("435b58"));E(t,367,108,48,7,C(cave?"8c899e":snow?"dce4d9":"a8b475"));
-            if(!cave){for(int i=0;i<12;i++){int x=i<6?Hash(i,4,1)%34:422+Hash(i,4,1)%34;Tree(t,x,104+Hash(i,5,1)%25,13+Hash(i,6,1)%7,snow,300+i);}}
+            if(!cave&&zone!=2){for(int i=0;i<12;i++){int x=i<6?Hash(i,4,1)%34:422+Hash(i,4,1)%34;Tree(t,x,104+Hash(i,5,1)%25,13+Hash(i,6,1)%7,snow,300+i);}}
             return Done(t);
         }
         internal static Texture2D Panel(Color tint,bool pressed=false){
@@ -91,8 +98,7 @@ namespace Entermon {
             for(int y=0;y<32;y++)for(int x=0;x<32;x++){int cut=Mathf.Min(x,31-x)+Mathf.Min(y,31-y);if(cut<5)continue;int d=Mathf.Min(Mathf.Min(x,31-x),Mathf.Min(y,31-y));Color c=d==0?edge:d==1?gold:d==2?C("eee0b0"):d==3?shade:Color.Lerp(tint,shade,(pressed ? .45f : .12f)+y/90f);P(t,x,y,c);}
             R(t,6,4,20,1,Color.Lerp(tint,gold,.4f));R(t,6,27,20,1,shade);return Done(t);
         }
-        // Preserve the established silhouettes for non-starters, with a new two-pass pixel
-        // lighting and contour treatment. No interpolation or per-frame texture allocations.
+        // Native-resolution creature artwork. Generated once on load.
         static void Gem(Texture2D t,int x,int y,int size,Color main,Color hi,Color ink){
             Poly(t,ink,x,y-size,x+size/2+1,y,x,y+size,x-size/2-1,y);
             Poly(t,main,x,y-size+2,x+size/2-1,y,x,y+size-2,x-size/2+1,y);
