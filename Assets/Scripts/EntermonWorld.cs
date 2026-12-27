@@ -1,6 +1,6 @@
 using UnityEngine;
 namespace Entermon {
-    internal static class World {
+    public static class World {
         public const int Width=24,Height=16;
         public static bool Walkable(int k)=>k==0||k==1||k==4||k==10||k==13;
         public static int[,] Create(int zone) {
