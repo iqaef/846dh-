@@ -263,5 +263,47 @@ namespace Entermon {
             return Done(t);
         }
 
+        // Region-specific art, independent of collision and quest data.
+        internal static Texture2D RegionObject(int zone,int kind,int variant){
+            bool snow=zone==3;var t=Object(kind,variant,snow);
+            Color ink=C("273642"),gold=C("d5ac6d"),wood=C("72513c");
+            if(kind==9){
+                Color coat=C(zone==2?"a47c52":zone==3?"427a91":"795a92");
+                Color trim=C(zone==3?"dbe7db":"cfb38a"),hair=C(zone==2?"b8b2a1":zone==3?"454b59":"4f405d");
+                Poly(t,ink,18,42,45,42,49,61,15,61);Poly(t,coat,21,44,42,44,46,59,18,59);
+                R(t,29,44,5,16,trim);R(t,22,58,20,2,trim);
+                R(t,20,22,24,7,hair);R(t,23,29,4,12,hair);R(t,37,29,4,12,hair);
+                if(zone==2){R(t,23,31,8,7,ink);R(t,34,31,8,7,ink);R(t,24,32,6,5,C("b4d2d3"));R(t,35,32,6,5,C("b4d2d3"));R(t,31,33,3,1,gold);R(t,43,42,11,16,wood);R(t,45,43,7,13,gold);}
+                else if(zone==3){Poly(t,ink,15,29,19,17,43,17,49,29);Poly(t,coat,18,26,22,19,41,19,46,26);R(t,17,27,30,4,trim);R(t,43,39,7,17,trim);}
+                else{R(t,20,22,5,5,C("c87987"));R(t,19,23,7,2,gold);R(t,42,49,9,10,wood);R(t,44,51,5,6,gold);}
+            }else if(zone==2&&kind==6){
+                R(t,0,0,64,80,Color.clear);E(t,32,68,27,7,new Color(.05f,.08f,.1f,.4f));R(t,5,27,54,42,ink);R(t,8,30,48,36,C("a18566"));R(t,8,30,48,5,wood);R(t,24,40,16,16,C("487f7a"));R(t,30,42,4,12,C("e5ecd9"));R(t,26,46,12,4,C("e5ecd9"));R(t,9,59,46,5,wood);
+                for(int i=0;i<5;i++){int x=10+i*9;R(t,x,16,6,14,ink);R(t,x+1,19,4,10,C(i%2==0?"75b6b5":"d9a875"));R(t,x+1,16,4,3,gold);}
+            }else if(zone==2&&kind==14){
+                R(t,0,0,64,80,Color.clear);E(t,32,69,26,6,new Color(.05f,.08f,.1f,.4f));R(t,7,11,50,59,ink);R(t,10,14,44,53,wood);
+                for(int row=0;row<3;row++){int y=18+row*16;for(int i=0;i<7;i++){int x=12+i*6;R(t,x,y+i%3,4,11-i%3,C(i%3==0?"b4ab77":i%3==1?"739f9d":"a36158"));P(t,x+1,y+4,gold);}R(t,10,y+12,44,3,gold);}
+            }else if(snow&&(kind==5||kind==6||kind==8)){
+                if(kind==8){for(int i=0;i<7;i++)R(t,10+i*7,17+i%2,7,3+i%2,C("dce9e5"));R(t,11,53,42,2,C("b3d3d9"));}
+                else{Poly(t,C("96b6c2"),5,32,14,15,49,15,59,32);Poly(t,C("e8ede7"),7,29,16,14,48,14,57,29,43,27,29,30,15,27);for(int i=0;i<4;i++){int x=13+i*11;R(t,x,31,3,3+i%3,C("bddbe0"));}R(t,10,36,3,30,C("587e8d"));R(t,51,36,3,30,C("587e8d"));}
+            }else if((zone==1||zone==4)&&kind==6){
+                R(t,0,0,64,80,Color.clear);E(t,32,69,25,7,new Color(.04f,.08f,.15f,.4f));Poly(t,ink,7,59,15,49,49,49,57,59,57,68,7,68);R(t,12,58,40,8,C("778390"));Gem(t,32,33,24,C("65b9b9"),C("e6f4dc"),ink);R(t,29,29,6,16,C("e4f5dc"));R(t,24,34,16,6,C("e4f5dc"));
+            }
+            t.Apply();return t;
+        }
+        internal static Texture2D InteriorFloor(int zone,int variant){
+            var t=Tex(32,32);bool archive=zone==2;
+            Color main=C(archive?"98785b":zone==4?"819fb4":"64677b"),dark=C(archive?"6a5143":zone==4?"496d89":"44495b"),hi=C(archive?"b69a75":zone==4?"b1d5db":"9297a1");
+            R(t,0,0,32,32,main);
+            for(int y=0;y<32;y+=8){R(t,0,y,32,1,dark);R(t,0,y+1,32,1,hi);int shift=(variant+y/8)%2*16;for(int x=shift;x<32;x+=16)R(t,x,y,1,8,dark);}
+            for(int i=0;i<32;i++){int x=Hash(i,4,variant+zone*7)%29,y=Hash(i,6,variant+zone*7)%32;R(t,x,y,archive?3:2,1,Color.Lerp(main,dark,.35f));}
+            return Done(t);
+        }
+        internal static Texture2D WeatherParticle(bool snow){
+            var t=Tex(16,24);R(t,0,0,16,24,Color.clear);
+            if(snow){Color white=C("eef6ee");for(int i=0;i<6;i++){float a=i*Mathf.PI/3;L(t,8,12,8+Mathf.RoundToInt(Mathf.Cos(a)*6),12+Mathf.RoundToInt(Mathf.Sin(a)*6),1,white);}E(t,8,12,2,2,white);}
+            else{L(t,11,1,4,21,2,new Color(.55f,.81f,.96f,.55f));L(t,10,3,5,17,1,new Color(.85f,.97f,1f,.8f));}
+            return Done(t);
+        }
+
     }
 }
