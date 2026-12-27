@@ -196,5 +196,36 @@ namespace Entermon {
         if(!cave&&!archive){for(int i=0;i<8;i++){int x=i<4?Hash(i,2,8)%45:595+Hash(i,2,8)%45;int y=176+Hash(i,3,8)%25;Tree(t,x,y,14+Hash(i,4,8)%7,snow,i+47);}}
         return Done(t);
     }
+    internal static Texture2D FineHero(int frame,int direction){
+        var t=Tex(48,64);R(t,0,0,48,64,Color.clear);
+        Color ink=C("233345"),blue=C("386981"),blueDark=C("29475b"),blueHi=C("75adbc"),skin=C("e8b993"),hair=C("60483d"),leather=C("956d46"),gold=C("e0c591");
+        int left=frame==1?3:0,right=frame==2?3:0;
+        E(t,24,58,18,5,new Color(.05f,.1f,.15f,.35f));
+        for(int i=0;i<2;i++){int x=13+i*14,y=51-(i==0?left:right);R(t,x,42,10,17-(i==0?left:right),ink);R(t,x+2,43,6,12-(i==0?left:right),blueDark);R(t,x-1,y+4,12,6,ink);R(t,x,y+5,10,3,leather);R(t,x+1,y+5,7,1,gold);}
+        Poly(t,ink,13,28,34,28,41,43,36,49,10,49,6,42);Poly(t,blue,14,30,33,30,37,42,34,47,12,47,9,42);
+        L(t,13,32,12,43,2,blueHi);R(t,22,32,4,13,gold);R(t,14,45,20,3,blueDark);
+        Volume(t,10,40,5,8,ink,blueDark,blue,blueHi,1);Volume(t,38,40,5,8,ink,blueDark,blue,blueHi,2);
+        E(t,10,44,3,4,skin);E(t,38,44,3,4,skin);
+        Volume(t,24,20,16,15,ink,hair,skin,C("f2d5b3"),3);
+        if(direction==1){R(t,11,15,26,17,hair);L(t,14,18,16,27,2,C("947358"));L(t,20,17,22,29,2,C("947358"));R(t,12,31,24,15,ink);R(t,14,33,20,13,leather);R(t,16,34,16,4,gold);R(t,20,38,8,5,woodColor());}
+        else if(direction>=2){int face=direction==2?9:30;R(t,12,15,24,16,hair);R(t,face,19,10,10,skin);R(t,face+3,21,2,4,ink);P(t,face+3,21,Color.white);R(t,direction==2?31:9,32,9,13,ink);R(t,direction==2?32:10,34,7,10,leather);}
+        else{R(t,12,14,24,5,hair);R(t,11,17,4,9,hair);R(t,33,17,4,9,hair);R(t,17,21,3,5,ink);R(t,29,21,3,5,ink);P(t,17,21,Color.white);P(t,29,21,Color.white);R(t,22,28,4,1,C("bd8872"));}
+        Poly(t,ink,5,13,10,5,34,4,42,13,38,17,8,17);Poly(t,blue,8,12,12,6,33,6,39,12,36,15,9,15);R(t,17,7,15,5,blueHi);R(t,20,8,9,3,C("e0e9db"));
+        if(direction!=1){R(t,direction==2?3:28,14,direction==0?15:16,2,ink);R(t,17,31,15,3,C("b86b54"));L(t,30,32,33,39,3,C("b86b54"));}
+        return Done(t);
+    }
+    internal static Texture2D FinePanel(Color tint,bool pressed=false){
+        var t=Tex(64,64);R(t,0,0,64,64,Color.clear);
+        Color rim=C("aa9366"),glint=C("eddbac"),edge=C("253140"),shadow=C("121e30");
+        for(int y=0;y<64;y++)for(int x=0;x<64;x++){
+            int dx=Mathf.Min(x,63-x),dy=Mathf.Min(y,63-y),d=Mathf.Min(dx,dy);if(dx+dy<6)continue;
+            Color c=d==0?shadow:d==1?rim:d==2?glint:d==3?rim:d==4?edge:Color.Lerp(tint,shadow,(pressed ? .30f : .06f)+y/180f);
+            if(d>5)c=Color.Lerp(c,glint,(SmoothNoise(x/9f,y/9f,41)-.5f)*.04f+.02f);
+            P(t,x,y,c);
+        }
+        for(int i=0;i<4;i++){int x=i%2==0?7:56,y=i<2?7:56;P(t,x,y,glint);P(t,x+(i%2==0?1:-1),y,rim);P(t,x,y+(i<2?1:-1),rim);}
+        R(t,13,5,38,1,Color.Lerp(tint,glint,.18f));R(t,13,58,38,1,shadow);return Done(t);
+    }
+
  }
 }
