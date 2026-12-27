@@ -14,6 +14,8 @@ namespace Entermon {
             Color waterDeep=C("255873"),waterMid=C("357f91"),waterShallow=C("76b6b0"),shore=C("b9d1ad");
             for(int py=0;py<h;py++)for(int px=0;px<w;px++){
                 float x=(px+.5f)/scale,y=(py+.5f)/scale;int tx=px/scale,ty=py/scale;
+                x+=.12f*Mathf.Sin(y*2.7f+x*.6f)+.05f*Mathf.Sin(y*6.2f);
+                y+=.11f*Mathf.Sin(x*2.1f-y*.7f)+.04f*Mathf.Cos(x*7);
                 float dg=100,dd=100,dw=100;
                 for(int yy=Mathf.Max(0,ty-1);yy<=Mathf.Min(World.Height-1,ty+1);yy++)for(int xx=Mathf.Max(0,tx-1);xx<=Mathf.Min(World.Width-1,tx+1);xx++){
                     float a=x-xx-.5f,b=y-yy-.5f,d=a*a+b*b;

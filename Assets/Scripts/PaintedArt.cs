@@ -6,10 +6,11 @@ namespace Entermon {
     // Keeping them as TextAssets avoids an extra image-decoder/package dependency.
     internal static class PaintedArt {
         static readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
-        static bool loaded;
-        static void Load(){
-            if(loaded)return;loaded=true;
-            foreach(TextAsset pack in Resources.LoadAll<TextAsset>("PaintedArt")){
+        static readonly HashSet<string> loaded=new HashSet<string>();
+        static void Load(string name){
+            string file=name.StartsWith("creature_")?"creatures":name.StartsWith("tree_")?"forest":name.StartsWith("arena_")?"arenas":name.StartsWith("building_")?"architecture":"terrain";
+            if(!loaded.Add(file))return;
+            var pack=Resources.Load<TextAsset>("PaintedArt/"+file);if(pack){
                 foreach(string row in pack.text.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)){
                     string[] parts=row.Split('|');
                     if(parts.Length!=4||textures.ContainsKey(parts[0]))continue;
@@ -34,7 +35,7 @@ namespace Entermon {
             }
         }
         internal static Texture2D Get(string name,Func<Texture2D> fallback){
-            Load();return textures.TryGetValue(name,out var image)?image:fallback();
+            Load(name);return textures.TryGetValue(name,out var image)?image:fallback();
         }
         internal static Texture2D Creature(int id)=>Get("creature_"+id,()=>Visuals.FineCreature(id));
         internal static Texture2D Tree(int variant,bool snow)=>Get("tree_"+(snow?1:0)+"_"+variant,()=>Visuals.FineTree(variant,snow));

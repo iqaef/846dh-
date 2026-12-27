@@ -7,7 +7,25 @@ using UnityEngine;
 namespace Entermon {
     internal sealed class EntermonBuildCheck : IPreprocessBuildWithReport {
         public int callbackOrder => -100;
-        public void OnPreprocessBuild(BuildReport report) { Validate(); }
+        public void OnPreprocessBuild(BuildReport report) { Validate(); ValidateArt(); }
+        static void ValidateArt(){
+            CheckAtlas("Grove",16,128);
+            CheckAtlas("Interior",16,128);
+            CheckAtlas("Arenas",9,384);
+            CheckAtlas("Strikes",18,128);
+            CheckAtlas("Hero",24,96);
+            for(int i=0;i<3;i++){
+                CheckAtlas("Dex"+i,20,128);
+                CheckAtlas("Face"+i,20,96);
+                CheckAtlas("Leap"+i,20,128);
+            }
+        }
+        static void CheckAtlas(string name,int frames,int size){
+            string file="Assets/Resources/Expedition/"+name+".bytes";
+            var info=new System.IO.FileInfo(file);
+            if(!info.Exists||info.Length!=frames*size*size*4)
+                throw new BuildFailedException("Invalid atlas "+file);
+        }
         [MenuItem("Entermon/Validate core")]
         public static void Validate() {
             if(Rules.Dex.Length!=60) throw new BuildFailedException("Expected 60 species.");
