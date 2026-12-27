@@ -8,20 +8,20 @@ namespace Entermon {
         static readonly string[][] Layouts={
             new string[]{
                 "TTTTTTTTTTTTTTTTTTTTTTTT",
-                "TTTTTTT.TTTTT.TTTTT..TTT",
+                "TTTTTTTTTTTTT.TTTTTTTTTT",
                 "TTFFF.FFF.FFF......~~~~T",
                 "TTFHF.FMF.FSF.ggT.~~~~.T",
                 "T.l=========l=gg.~~~~..T",
                 "T.D========sD=ggT~~~~..T",
                 "T.=======N====gg..~~~~.T",
                 "TTDDDl=.D.DD==gg..~~~~.T",
-                "T.T.f==f.ggg==fT.~~~~..T",
-                "T..Tf==f.ggg=l===~~~~.lT",
-                "T.T..==..ggg====lBBBBBPT",
-                "T..T.==..ggg..ggg.~~~~.T",
-                "T.T..==..ggg..ggg..~~~~T",
+                "TTT.f==f.ggg==fT.~~~~..T",
+                "TTTTf==f.ggg=l===~~~~.lT",
+                "TTT..==..ggg====lBBBBBPT",
+                "TTTT.==..ggg..ggg.~~~~TT",
+                "TTT..==..ggg..ggg..~~~~T",
                 "TT...==..ggg..ggg..~~~~T",
-                "T.TT.P..TT...TT.TT....TT",
+                "TTTT.P..TT...TT.TT....TT",
                 "TTTTTTTTTTTTTTTTTTTTTTTT"
             },
             new string[]{
@@ -62,7 +62,7 @@ namespace Entermon {
             },
             new string[]{
                 "TTTTTTTTTTTTTTTTTTTTTTTT",
-                "TT..T.TT.TT.T.T.T.T..TTT",
+                "TT..T.TTTTTTT.T.T.T..TTT",
                 "T.P==.FFF.FFF..........T",
                 "T.===.FMF.FSF..gggggg..T",
                 "T.===l======l=.gggggT..T",
@@ -75,7 +75,7 @@ namespace Entermon {
                 "T........ggg..D........T",
                 "T...T....ggg...ggggg...T",
                 "T..T.....ggg...ggggg..TT",
-                "TTT....T.T...T.T..T..T.T",
+                "TTT....T.T...T.T..T..TTT",
                 "TTTTTTTTTTTTTTTTTTTTTTTT"
             },
             new string[]{
