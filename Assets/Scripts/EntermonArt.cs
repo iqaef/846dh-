@@ -22,19 +22,24 @@ namespace Entermon
             if(kind==6){Box(t,2,3,12,11,C("34465a"));Box(t,3,2,10,9,C("a9c7bc"));Box(t,5,5,6,3,C("4a8f84"));Box(t,7,4,2,5,C("dcecb8"));Box(t,5,6,6,1,C("dcecb8"));}
             if(kind==8){Box(t,1,7,14,9,C("88644f"));Box(t,1,4,14,4,C("e5c783"));for(int i=1;i<15;i+=4)Box(t,i,4,2,4,C("b66b59"));Box(t,4,10,8,2,C("edce92"));}
             if(kind==9){Ellipse(t,8,13,5,2,C("28483f"));Box(t,5,7,6,6,C("765b86"));Box(t,4,2,8,6,C("302e45"));Box(t,5,3,6,4,C("edc49f"));Set(t,6,5,C("382e43"));Set(t,9,5,C("382e43"));Box(t,5,13,2,2,C("263243"));Box(t,9,13,2,2,C("263243"));}
+            if(kind==10){Box(t,0,0,16,16,C("726b79"));for(int y=0;y<16;y+=4){Box(t,0,y,16,1,C("4b485b"));for(int x=(y%8==0?0:4);x<16;x+=8)Box(t,x,y,1,4,C("4b485b"));}}
+            if(kind==11){Box(t,0,0,16,16,C("565461"));Box(t,1,1,14,14,C("373d4f"));Box(t,2,2,12,4,C("646d78"));Box(t,4,8,2,4,C("83ccce"));Box(t,10,8,2,4,C("83ccce"));}
+            if(kind==12){Box(t,1,2,14,14,C("333949"));Box(t,2,3,12,13,C("656c81"));Box(t,4,5,8,11,C("1c2839"));Box(t,6,6,4,10,C("577fa0"));Box(t,7,8,2,7,C("b4d5c7"));}
+            if(kind==13){Box(t,0,0,16,16,C("464b60"));for(int i=0;i<4;i++){int x=2+i*4;Box(t,x,6-i%2*3,2,6,C("6eb6c4"));Set(t,x,5-i%2*3,C("c9e6d5"));}}
+            if(kind==14){Box(t,0,0,16,16,C("776d62"));Box(t,2,3,12,11,C("313e4e"));Box(t,3,4,10,10,C("ae9264"));Box(t,5,6,6,6,C("e0c782"));Box(t,7,7,2,4,C("748fa0"));}
             if(kind==7){Box(t,6,4,3,10,C("694b3e"));Box(t,2,2,12,6,C("d3b77b"));Box(t,3,3,10,4,C("846d50"));Box(t,5,4,6,1,C("e8d4a0"));}
             t.Apply();return t;
         }
-        internal static Texture2D Hero(int frame=0)
+        internal static Texture2D Hero(int frame=0,int direction=0)
         {
             var t=Tex(16,20);Box(t,0,0,16,20,Color.clear);
             Ellipse(t,8,18,6,2,C("254b49"));Box(t,4,12,3,7,C("28394d"));Box(t,9,12,3,7,C("28394d"));Box(t,3,17-(frame==1?2:0),5,2,C("172837"));Box(t,9,17-(frame==2?2:0),5,2,C("172837"));
             Box(t,4,7,8,8,C("203e50"));Box(t,5,8,6,6,C("d3a66c"));Box(t,2,9,3,5,C("4c7780"));Box(t,12,9,2,5,C("4c7780"));Box(t,6,10,3,5,C("477a81"));
-            Box(t,4,1,8,7,C("44374a"));Box(t,5,3,6,5,C("f1c49b"));Box(t,3,1,10,3,C("535c70"));Box(t,4,0,8,2,C("83a6a4"));Box(t,10,3,4,1,C("83a6a4"));Set(t,6,5,C("273643"));Set(t,10,5,C("273643"));t.Apply();return t;
+            Box(t,4,1,8,7,C("44374a"));Box(t,5,3,6,5,C("f1c49b"));Box(t,3,1,10,3,C("535c70"));Box(t,4,0,8,2,C("83a6a4"));Box(t,10,3,4,1,C("83a6a4"));Set(t,6,5,C("273643"));Set(t,10,5,C("273643"));if(direction==1){Box(t,5,3,6,5,C("44374a"));Box(t,4,8,8,6,C("715d4b"));Box(t,5,9,6,4,C("ad8966"));}else if(direction>=2){Box(t,5,3,6,5,C("44374a"));int x=direction==2?4:9;Box(t,x,3,3,5,C("f1c49b"));Set(t,x+1,5,C("273643"));Box(t,direction==2?9:4,9,4,5,C("ad8966"));}t.Apply();return t;
         }
         internal static Texture2D Monster(int id)
         {
-            if(id>=6)return Evolved(id-6);
+            if(id>=12)return NewMonster(id);if(id>=6)return Evolved(id-6);
             string[] mains={"6dba78","cf694b","61a5d0","8c879c","dfbe57","8eae63"};
             string[] lights={"b5df8d","ffc17a","a7e8e4","c3c4cf","fff0a0","d9d994"};
             string[] accents={"427b59","f3a14c","4176a6","5a546f","ad794c","59816d"};
@@ -81,6 +86,44 @@ namespace Entermon
             Ellipse(t,53,66,34,7,C("476a54"));Ellipse(t,53,65,31,5,C("91a878"));
             Ellipse(t,181,57,29,6,C("476a54"));Ellipse(t,181,56,26,4,C("91a878"));
             for(int i=0;i<100;i++){int x=(i*37)%228,y=54+(i*19)%21;Set(t,x,y,C(i%2==0?"87a477":"486a54"));}
+            t.Apply();return t;
+        }
+
+        static void Line(Texture2D t,int x,int y,int ex,int ey,int width,Color c)
+        {
+            int dx=Mathf.Abs(ex-x),dy=-Mathf.Abs(ey-y),sx=x<ex?1:-1,sy=y<ey?1:-1,err=dx+dy;
+            for(int i=0;i<128;i++){Box(t,x-width/2,y-width/2,width,width,c);if(x==ex&&y==ey)break;int e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
+        }
+        static Texture2D NewMonster(int id)
+        {
+            var t=Tex(48,48);Box(t,0,0,48,48,Color.clear);
+            int kind=(id>=24?id-24:id-12);
+            bool evolved=id>=24;
+            string[] colors={"b86b4a","6395ba","779352","938172","dca94b","6dacc7","d8784b","8b8da9","9eb85f","be9949","528e9c","777b8e"};
+            string[] highlights={"f6bf7d","c0e0df","d3d58c","dfc7a2","f6df8e","bde9dc","ffd09a","d6e5ec","e5db8a","f8dfa1","a7d6c6","cad1cf"};
+            Color main=C(colors[kind]),hi=C(highlights[kind]),shade=Color.Lerp(main,C("263446"),.48f),ink=C("202d3b");
+            Ellipse(t,24,43,20,3,C("394953"));
+            if(kind==0||kind==4||kind==9){
+                Line(t,30,30,40,16,7,ink);Line(t,30,30,40,16,4,shade);Line(t,40,16,44,12,5,hi);
+                Ellipse(t,26,29,14,9,ink);Ellipse(t,26,28,13,8,main);Ellipse(t,21,24,8,4,hi);
+                for(int i=0;i<4;i++){int x=13+i*7;Line(t,x,30,x-1,39,5,ink);Line(t,x,30,x-1,37,3,shade);}
+                Line(t,10,20,6,9,7,ink);Line(t,10,20,6,10,4,main);Line(t,19,18,22,6,7,ink);Line(t,19,18,22,8,4,hi);
+                Ellipse(t,14,23,10,8,ink);Ellipse(t,14,22,9,7,main);Ellipse(t,10,25,5,3,hi);Box(t,9,19,3,4,ink);Set(t,9,19,Color.white);Box(t,18,19,2,3,ink);
+            }else if(kind==1||kind==5||kind==10){
+                for(int i=0;i<5;i++){int x=10+i*7;Line(t,x,26,x+(i%2==0?3:-3),40-(i%2)*4,5,ink);Line(t,x,26,x+(i%2==0?3:-3),40-(i%2)*4,3,main);Set(t,x+(i%2==0?3:-3),40-(i%2)*4,hi);}
+                Ellipse(t,24,20,18,13,ink);Ellipse(t,24,19,17,12,shade);Ellipse(t,23,16,15,9,main);Ellipse(t,20,13,9,4,hi);Ellipse(t,14,20,3,4,ink);Ellipse(t,31,20,3,4,ink);Set(t,13,19,Color.white);Set(t,30,19,Color.white);
+                for(int i=0;i<4;i++)Ellipse(t,12+i*8,26,2,2,hi);
+            }else if(kind==2||kind==3||kind==7||kind==11){
+                for(int i=0;i<5;i++){int x=8+i*8,y=8+(i%2)*3;Line(t,x,24,x+2,y,7,ink);Line(t,x,24,x+2,y+2,4,hi);}
+                for(int i=0;i<3;i++){int y=24+i*5;Line(t,12,y,5,y+7,5,ink);Line(t,36,y,43,y+7,5,ink);}
+                Ellipse(t,24,26,17,13,ink);Ellipse(t,24,25,16,12,shade);
+                for(int i=0;i<3;i++)Ellipse(t,14+i*10,22,6,8,main);
+                Box(t,18,14,11,3,hi);Ellipse(t,24,30,10,7,ink);Ellipse(t,24,29,9,6,main);Box(t,18,27,3,3,hi);Box(t,27,27,3,3,hi);
+            }else{
+                for(int i=0;i<4;i++){Line(t,20,22,3+i*3,8+i*5,7,ink);Line(t,20,22,3+i*3,8+i*5,4,main);Line(t,28,22,45-i*3,8+i*5,7,ink);Line(t,28,22,45-i*3,8+i*5,4,hi);}
+                Ellipse(t,24,27,9,14,ink);Ellipse(t,24,26,8,13,shade);Ellipse(t,24,23,6,9,main);Ellipse(t,24,13,7,7,ink);Ellipse(t,24,12,6,6,main);Box(t,20,10,3,4,hi);Box(t,26,10,3,4,hi);Line(t,22,6,16,1,2,hi);Line(t,26,6,32,1,2,hi);
+            }
+            if(evolved){for(int i=0;i<5;i++){int x=8+i*8;Line(t,x,10+(i%2)*3,x+2,3+(i%2)*2,4,ink);Line(t,x,10+(i%2)*3,x+2,3+(i%2)*2,2,hi);}Ellipse(t,24,34,4,4,hi);Ellipse(t,24,34,2,2,main);}
             t.Apply();return t;
         }
 
