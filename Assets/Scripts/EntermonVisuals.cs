@@ -229,5 +229,39 @@ namespace Entermon {
             return Done(t);
         }
 
+        internal static Texture2D CastShadow(bool longShadow){
+            var t=Tex(64,40);R(t,0,0,64,40,Color.clear);
+            for(int y=0;y<40;y++)for(int x=0;x<64;x++){
+                float xx=(x-31.5f-(longShadow?(y-20)*.50f:0))/27f,yy=(y-20)/(longShadow?17f:9f);
+                float a=Mathf.Clamp01(1-xx*xx-yy*yy);
+                P(t,x,y,new Color(.05f,.10f,.13f,a*.50f));
+            }
+            return Done(t);
+        }
+        internal static Texture2D GrassMotion(int frame,bool snow){
+            var t=Tex(32,32);R(t,0,0,32,32,Color.clear);
+            Color dark=C(snow?"617e8e":"385e46"),mid=C(snow?"a7c7c7":"76a05b"),hi=C(snow?"e0e6df":"c4d48a");
+            float wave=Mathf.Sin(frame*Mathf.PI/4f);
+            for(int i=0;i<11;i++){int x=3+Hash(i,4,19)%26,y=19+Hash(i,7,19)%11,h=5+Hash(i,2,19)%9;
+                int bend=Mathf.RoundToInt(wave*(2+i%3));L(t,x,y,x+bend-2,y-h,1,dark);L(t,x,y,x+bend+2,y-h+2,1,mid);P(t,x+bend+2,y-h+2,hi);}
+            return Done(t);
+        }
+        internal static Texture2D EffectParticle(Element element,int variant){
+            var t=Tex(32,32);R(t,0,0,32,32,Color.clear);
+            Color main=ElementColor(element),hi=Color.Lerp(main,Color.white,.65f),dark=Color.Lerp(main,C("203344"),.45f);
+            switch(element){
+            case Element.Flame: Poly(t,dark,7,27,3,18,11,8,14,15,23,2,25,15,30,22,22,29);Poly(t,main,9,25,7,19,12,12,16,19,23,7,23,17,27,23,21,27);Poly(t,hi,13,24,16,17,19,22,23,18,23,25);break;
+            case Element.Nature: Poly(t,dark,4,27,8,9,27,3,25,20,16,27);Poly(t,main,7,24,10,10,25,5,23,18,15,25);L(t,7,26,24,7,2,hi);L(t,13,19,11,13,1,hi);L(t,17,15,22,16,1,hi);break;
+            case Element.Tide: Poly(t,dark,16,2,27,19,26,25,21,30,10,30,5,23,6,17);Poly(t,main,16,5,25,19,24,24,20,28,11,28,7,22,8,18);E(t,13,18,4,6,hi);break;
+            case Element.Frost: for(int i=0;i<6;i++){float a=i*Mathf.PI/3;int x=16+Mathf.RoundToInt(Mathf.Cos(a)*13),y=16+Mathf.RoundToInt(Mathf.Sin(a)*13);L(t,16,16,x,y,3,dark);L(t,16,16,x,y,1,hi);int bx=16+Mathf.RoundToInt(Mathf.Cos(a)*8),by=16+Mathf.RoundToInt(Mathf.Sin(a)*8);L(t,bx,by,bx+Mathf.RoundToInt(Mathf.Cos(a+.9f)*5),by+Mathf.RoundToInt(Mathf.Sin(a+.9f)*5),1,main);L(t,bx,by,bx+Mathf.RoundToInt(Mathf.Cos(a-.9f)*5),by+Mathf.RoundToInt(Mathf.Sin(a-.9f)*5),1,main);}break;
+            case Element.Stone: Poly(t,dark,3,20,8,5,23,3,29,17,23,28,10,30);Poly(t,main,6,19,10,7,22,5,26,16,21,25,11,27);Poly(t,hi,10,7,22,5,19,14,7,18);L(t,19,14,21,25,1,dark);break;
+            case Element.Spark: Poly(t,dark,19,1,5,17,13,18,9,31,28,11,18,10);Poly(t,main,18,4,9,15,16,16,13,26,24,13,16,12);L(t,17,7,12,14,1,hi);L(t,21,15,16,21,1,hi);break;
+            case Element.Shadow: E(t,16,16,13,13,dark);E(t,16,16,10,10,main);E(t,19,13,8,8,C("2c244c"));E(t,9,20,3,3,hi);P(t,22,6,hi);break;
+            default: Poly(t,dark,16,1,20,11,31,16,20,20,16,31,12,20,1,16,12,12);Poly(t,main,16,5,19,13,27,16,19,19,16,27,13,19,5,16,13,13);E(t,16,16,4,4,hi);break;
+            }
+            if(variant%2==1){P(t,3,6,hi);P(t,27,27,hi);}
+            return Done(t);
+        }
+
     }
 }
