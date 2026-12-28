@@ -49,7 +49,7 @@ namespace Entermon {
         }
         Texture2D Scenery(int k,int x,int y,Texture2D original){
             int z=data.zone;
-            if(z==0||z==3){
+            if(World.Outside(z)){
                 if(k==2)return grove[(z==3?8:0)+(x*13+y*7+x*y*3)%(z==3?4:8)]??original;
                 if(k==5||k==6||k==8||k==World.House)
                     return grove[k==5?15:k==6?14:k==8?13:12]??original;
@@ -66,6 +66,7 @@ namespace Entermon {
         }
         int ArenaIndex(){
             switch(data.zone){
+                case 7:return 4;
                 case 1:return bossBattle?5:4;
                 case 2:return 8;
                 case 3:return 6;
@@ -115,7 +116,7 @@ namespace Entermon {
                     float y=Mathf.Repeat(i*71-time*8,300);
                     DrawGlow(new Rect(x,y,15,15),new Color(1,.86f,.55f,.5f));
                 }
-                if(data.zone==0||data.zone==3)
+                if(World.Outside(data.zone))
                     for(int i=0;i<6;i++)GUI.DrawTexture(new Rect((i<3?-40:720)+i%3*74-drift*2,239+12*(i%3),115,115),grove[data.zone==3?8:i]??shortShadow);
             }
             GUI.EndGroup();
@@ -124,7 +125,7 @@ namespace Entermon {
             if(detail==0)return;
             GUI.BeginGroup(new Rect(20,50,722,456));
             float t=Time.unscaledTime;
-            bool outside=data.zone==0||data.zone==3;
+            bool outside=World.Outside(data.zone);
             if(outside&&data.worldSteps%240<26)
                 for(int i=0;i<3;i++)DrawGlow(new Rect(Mathf.Repeat(t*14+i*420,1300)-560,100+i*95,670,160),new Color(.84f,.94f,1,.19f));
             for(int i=0;i<detail*7;i++){

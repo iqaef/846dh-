@@ -3,10 +3,10 @@ namespace Entermon {
     internal static partial class Visuals {
         // Continuous, world-space landscape. No four-tile checkerboard, and no new textures per frame.
         internal static Texture2D Landscape(int[,] map,bool snow){
-            const int scale=32;int w=World.Width*scale,h=World.Height*scale;
+            const int scale=20;int w=map.GetLength(0)*scale,h=map.GetLength(1)*scale;
             var surface=Tex(w,h);var pixels=new Color32[w*h];
-            var kinds=new int[World.Width,World.Height];
-            for(int y=0;y<World.Height;y++)for(int x=0;x<World.Width;x++){
+            var kinds=new int[map.GetLength(0),map.GetLength(1)];
+            for(int y=0;y<map.GetLength(1);y++)for(int x=0;x<map.GetLength(0);x++){
                 int k=World.Surface(map[x,y],true);kinds[x,y]=k==3?2:k==1?1:0;
             }
             Color grassDark=C(snow?"789da5":"3b6348"),grassMid=C(snow?"b0c9cc":"6c925b"),grassLight=C(snow?"dbe7db":"99b775");
@@ -17,7 +17,7 @@ namespace Entermon {
                 x+=.12f*Mathf.Sin(y*2.7f+x*.6f)+.05f*Mathf.Sin(y*6.2f);
                 y+=.11f*Mathf.Sin(x*2.1f-y*.7f)+.04f*Mathf.Cos(x*7);
                 float dg=100,dd=100,dw=100;
-                for(int yy=Mathf.Max(0,ty-1);yy<=Mathf.Min(World.Height-1,ty+1);yy++)for(int xx=Mathf.Max(0,tx-1);xx<=Mathf.Min(World.Width-1,tx+1);xx++){
+                for(int yy=Mathf.Max(0,ty-1);yy<=Mathf.Min(map.GetLength(1)-1,ty+1);yy++)for(int xx=Mathf.Max(0,tx-1);xx<=Mathf.Min(map.GetLength(0)-1,tx+1);xx++){
                     float a=x-xx-.5f,b=y-yy-.5f,d=a*a+b*b;
                     switch(kinds[xx,yy]){case 0:dg=Mathf.Min(dg,d);break;case 1:dd=Mathf.Min(dd,d);break;default:dw=Mathf.Min(dw,d);break;}
                 }

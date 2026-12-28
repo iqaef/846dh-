@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Entermon {
     internal sealed class EntermonBuildCheck : IPreprocessBuildWithReport {
         public int callbackOrder => -100;
-        public void OnPreprocessBuild(BuildReport report) { Validate(); ValidateArt(); }
+        public void OnPreprocessBuild(BuildReport report) { Validate(); ValidateArt(); PlayerSettings.productName="ENTERMON"; }
         static void ValidateArt(){
             CheckAtlas("Grove",16,128);
             CheckAtlas("Interior",16,128);
@@ -43,7 +43,25 @@ namespace Entermon {
             }
             if(Rules.Multiplier(Element.Flame,Element.Nature)<=1f||Rules.Multiplier(Element.Flame,Element.Tide)>=1f)throw new BuildFailedException("Element rules failed.");
             if(!Array.Exists(EditorBuildSettings.scenes,s=>s.enabled&&s.path=="Assets/Scenes/Start.unity"))throw new BuildFailedException("Missing start scene.");
-            CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);CheckMap(3,3,2);CheckMap(4,3,2);
+            CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);CheckMap(3,3,2);CheckMap(4,3,2); for(int z=5;z<=7;z++) CheckMap(z,3,2);
+            foreach(var p in World.Routes){
+                CheckTile(p.zone,p.x,p.y,12);
+                if(!World.Walkable(World.Create(p.to)[p.tx,p.ty])||!Array.Exists(World.Routes,r=>r.zone==p.to&&r.to==p.zone))throw new BuildFailedException("Invalid return route");
+            }
+            foreach(var p in Trail.Points) CheckTile(p.z,p.x,p.y,7);
+            CheckTile(5,10,7,9);CheckTile(6,5,4,9);CheckTile(7,6,5,9);
+            for(int z=0;z<8;z++){
+                var grid=World.Create(z);
+                int x=-1,y=500;Trail.Restore(grid,ref x,ref y);
+                if(!World.Walkable(grid[x,y]))throw new BuildFailedException("Invalid recovered position");
+                for(int j=1;j<grid.GetLength(1)-1;j++)for(int i=1;i<grid.GetLength(0)-1;i++){
+                    if(!World.Walkable(grid[i,j]))continue;
+                    x=i;y=j;Trail.Restore(grid,ref x,ref y);
+                    if(x!=i||y!=j)throw new BuildFailedException("Valid save moved");
+                }
+            }
+            if(Trail.Ready(6,1)||!Trail.Ready(14,1)||!Trail.Ready(1,0)||!Trail.Ready(16,2))throw new BuildFailedException("Invalid quest state");
+            int flags=0;for(int i=0;i<6;i++)if(!Trail.Take(ref flags,i)||Trail.Take(ref flags,i))throw new BuildFailedException("Duplicate reward");
             CheckTile(0,3,3,5);CheckTile(0,7,3,6);CheckTile(0,11,3,8);CheckTile(0,9,6,9);CheckTile(0,11,5,7);
             CheckTile(3,7,3,6);CheckTile(3,11,3,8);CheckTile(3,9,6,9);CheckTile(0,21,10,World.Bridge);CheckTile(3,21,10,1);
             if(!World.Walkable(World.Create(0)[5,13])||!World.Walkable(World.Create(0)[3,4]))throw new BuildFailedException("Invalid return point.");
@@ -54,12 +72,12 @@ namespace Entermon {
             if(World.Create(zone)[x,y]!=expected)throw new BuildFailedException("Interaction tile mismatch in zone "+zone+" at "+x+","+y);
         }
         static void CheckMap(int zone,int x,int y){
-            var map=World.Create(zone);var seen=new bool[World.Width,World.Height];var queue=new Queue<Vector2Int>();
+            var map=World.Create(zone);var seen=new bool[map.GetLength(0),map.GetLength(1)];var queue=new Queue<Vector2Int>();
             if(!World.Walkable(map[x,y]))throw new BuildFailedException("Blocked spawn.");
             var directions=new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right};
             queue.Enqueue(new Vector2Int(x,y));seen[x,y]=true;
-            while(queue.Count>0){var p=queue.Dequeue();foreach(var d in directions){var n=p+d;if(n.x<0||n.y<0||n.x>=World.Width||n.y>=World.Height||seen[n.x,n.y]||!World.Walkable(map[n.x,n.y]))continue;seen[n.x,n.y]=true;queue.Enqueue(n);}}
-            for(int j=1;j<World.Height-1;j++)for(int i=1;i<World.Width-1;i++){
+            while(queue.Count>0){var p=queue.Dequeue();foreach(var d in directions){var n=p+d;if(n.x<0||n.y<0||n.x>=map.GetLength(0)||n.y>=map.GetLength(1)||seen[n.x,n.y]||!World.Walkable(map[n.x,n.y]))continue;seen[n.x,n.y]=true;queue.Enqueue(n);}}
+            for(int j=1;j<map.GetLength(1)-1;j++)for(int i=1;i<map.GetLength(0)-1;i++){
                 int k=map[i,j];if(World.Walkable(k)&&!seen[i,j])throw new BuildFailedException("Isolated walkable tile in zone "+zone+" at "+i+","+j);
                 if(k!=5&&k!=6&&k!=7&&k!=8&&k!=9&&k!=12&&k!=14)continue;
                 bool reachable=false;foreach(var d in directions)reachable|=seen[i+d.x,j+d.y];
