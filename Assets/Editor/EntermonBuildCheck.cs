@@ -28,8 +28,33 @@ namespace Entermon {
         }
         [MenuItem("Entermon/Validate core")]
         public static void Validate() {
-            if(Rules.Dex.Length!=60) throw new BuildFailedException("Expected 60 species.");
+            if(Rules.Dex.Length!=120) throw new BuildFailedException("Expected 120 species.");
+            var additions=new HashSet<int>();
+            foreach(int zone in World.Habitats){
+                var map=World.Create(zone);
+                bool spawn=false;
+                foreach(int tile in map)if(tile==4||tile==13)spawn=true;
+                if(!spawn)throw new BuildFailedException("No wild encounters in "+zone);
+                for(int roll=0;roll<5;roll++){
+                    int id=World.WildId(zone,0,roll);
+                    if(id<60||id>=90||!additions.Add(id))throw new BuildFailedException("Bad encounter pool");
+                }
+            }
+            if(additions.Count!=30)throw new BuildFailedException("Missing new species");
+            var speciesNames=new HashSet<string>();
+            for(int id=0;id<120;id++){
+                if(!speciesNames.Add(Rules.Dex[id].Name))throw new BuildFailedException("Duplicate species");
+                long lo=0,hi=0;Discovery.Add(ref lo,ref hi,id);
+                for(int other=0;other<120;other++)if(Discovery.Has(lo,hi,other)!=(id==other))throw new BuildFailedException("Discovery overlap");
+            }
             for(int i=0;i<Rules.Dex.Length;i++){
+                if(i>=60&&i<90){
+                    int level=Rules.EvolutionLevel(i);
+                    var rare=new Creature(i,level-1){Rare=true};
+                    if(rare.TryEvolve())throw new BuildFailedException("Early evolution");
+                    rare.Level++;rare.Heal();rare.HP-=3;
+                    if(!rare.TryEvolve()||rare.SpeciesId!=i+30||!rare.Rare||rare.MaxHP-rare.HP!=3||rare.TryEvolve())throw new BuildFailedException("Invalid evolution "+i);
+                }
                 var a=new Creature(i,3);
                 if(a.HP!=a.MaxHP||a.Energy!=10)throw new BuildFailedException("Creature initialization failed.");
                 if(Rules.Damage(a,a,false,false,0)<1)throw new BuildFailedException("Invalid damage.");
@@ -43,7 +68,7 @@ namespace Entermon {
             }
             if(Rules.Multiplier(Element.Flame,Element.Nature)<=1f||Rules.Multiplier(Element.Flame,Element.Tide)>=1f)throw new BuildFailedException("Element rules failed.");
             if(!Array.Exists(EditorBuildSettings.scenes,s=>s.enabled&&s.path=="Assets/Scenes/Start.unity"))throw new BuildFailedException("Missing start scene.");
-            for(int i=0;i<60;i++){
+            for(int i=0;i<Rules.Dex.Length;i++){
                 var a=new Creature(i,6);var b=new Creature((i+1)%60,6);
                 var names=new HashSet<string>();
                 for(int m=0;m<4;m++){

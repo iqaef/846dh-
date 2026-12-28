@@ -11,23 +11,32 @@ namespace Entermon {
         readonly Texture2D[][] leaps=new Texture2D[3][];
         Texture2D[] strikes;
         internal CreatureAnimation(Texture2D[] source){sources=source;}
-        internal Texture2D Frame(int id,Motion motion,int frame){
+        internal Texture2D Frame(int id,Motion motion,int frame,bool rare=false){
             frame=Mathf.Clamp(frame,0,Frames-1);
-            if(id<3&&motion==Motion.Attack){
+            if(!rare&&id<3&&motion==Motion.Attack){
                 if(strikes==null)strikes=Expedition.Sheet("Strikes",6,3,128);
                 var pose=strikes[id*Frames+frame];
                 if(pose)return pose;
             }
-            int key=id*Count+(int)motion;
+            int key=(id+(rare?Rules.Dex.Length:0))*Count+(int)motion;
             if(!cache.TryGetValue(key,out var strip)){
                 if(order.Count>=16)Release(order.Dequeue());
                 order.Enqueue(key);
                 strip=new Texture2D[Frames];
-                var rest=sources[id].GetPixels32();
-                int page=id/20;
-                if(leaps[page]==null)leaps[page]=Expedition.Sheet("Leap"+page,5,4,128);
-                var leap=leaps[page][id%20];
-                var action=leap?leap.GetPixels32():rest;
+                Color32[] rest,action;
+                if(id>=60){
+                    rest=WildArt.Render(id,false);action=WildArt.Render(id,true);
+                }else{
+                    rest=sources[id].GetPixels32();
+                    int page=id/20;
+                    if(leaps[page]==null)leaps[page]=Expedition.Sheet("Leap"+page,5,4,128);
+                    var leap=leaps[page][id%20];
+                    action=leap?leap.GetPixels32():rest;
+                }
+                if(rare){
+                    Discovery.Iridescent(rest,id);
+                    if(action!=rest)Discovery.Iridescent(action,id);
+                }
                 for(int i=0;i<Frames;i++){
                     var t=new Texture2D(128,128,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
                     t.SetPixels32(Pixels(rest,action,id,motion,i));
@@ -100,11 +109,12 @@ namespace Entermon {
         internal void Retain(int ally,int enemy){
             int n=order.Count;
             while(n-->0){
-                int k=order.Dequeue(),id=k/Count;
+                int k=order.Dequeue(),id=(k/Count)%Rules.Dex.Length;
                 if(id==ally||id==enemy||id<3)order.Enqueue(k);else Release(k);
             }
         }
         static int Family(int id){
+            if(id>=60){switch(id%10){case 0:case 9:return 0;case 1:case 4:return 1;case 3:case 5:case 7:return 2;case 2:case 8:return 3;default:return 5;}}
             int root=id>=45?id-15:id>=24&&id<30?id-12:id>=6&&id<12?id-6:id;
             switch(root){case 4:case 20:case 33:case 38:case 44:return 1;
             case 3:case 15:case 19:case 23:case 41:case 43:return 2;

@@ -82,7 +82,7 @@ namespace Entermon {
             Ally.Gain(xp);
             int old=Ally.SpeciesId;
             if(Ally.TryEvolve()){
-                data.ownedMask|=1L<<Ally.SpeciesId;data.seenMask|=1L<<Ally.SpeciesId;
+                Record(Ally,true);
                 Celebrate(2,old,Ally.SpeciesId,"Эволюция! "+Ally.Data.Name);
             }
             arenaReport=(stage==10?"Вы чемпион!":"Медаль • "+Rules.ElementName(enemy.Data.Type))+"  +"+League.Prize(stage)+" монет, +"+xp+" опыта, +"+(stage==10?10:1)+(stage==10?" искр.":" искра.");

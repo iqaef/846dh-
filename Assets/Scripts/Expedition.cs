@@ -21,7 +21,7 @@ namespace Entermon {
                 var t=new Texture2D(side,side,TextureFormat.RGBA32,false){
                     name=name+i,filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
                 t.LoadRawTextureData(buffer);
-                t.Apply(false,!name.StartsWith("Dex",StringComparison.Ordinal)&&!name.StartsWith("Leap",StringComparison.Ordinal));
+                t.Apply(false,!name.StartsWith("Face",StringComparison.Ordinal)&&!name.StartsWith("Dex",StringComparison.Ordinal)&&!name.StartsWith("Leap",StringComparison.Ordinal));
                 result[i]=t;
             }
             return result;
@@ -99,11 +99,11 @@ namespace Entermon {
             int id=saved?Ally.SpeciesId:0;
             DrawGlow(new Rect(480,63,406,406),new Color(.74f,.99f,1,.34f));
             GUI.DrawTexture(new Rect(520,115+5*Mathf.Sin(Time.unscaledTime*2),320,320),
-                creatureAnimation.Frame(id,CreatureAnimation.Motion.Idle,(int)(Time.unscaledTime*6)%6));
+                creatureAnimation.Frame(id,CreatureAnimation.Motion.Idle,(int)(Time.unscaledTime*6)%6,saved&&Ally.Rare));
             if(saved){
                 Panel(new Rect(503,424,360,68));
-                Portrait(id,new Rect(516,435,46,46));
-                Text(580,432,267,49,Rules.Dex[id].Name+"  ·  Побед "+data.wins);
+                Portrait(Ally,new Rect(516,435,46,46));
+                Text(580,432,267,49,Ally.DisplayName+"  ·  Побед "+data.wins);
             }
         }
         void BattleBackdrop(){

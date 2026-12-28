@@ -74,7 +74,67 @@ namespace Entermon
             new Species("Громопанцирь", Element.Spark, 55, 16, 10, 12, "Грозовая сеть", "Защищён электрическим полем."),
             new Species("Аквалорд", Element.Tide, 45, 13, 11, 13, "Водоворот", "Управляет глубокими течениями."),
             new Species("Сланцетитан", Element.Stone, 47, 14, 12, 14, "Горный разлом", "Сторожит каменные перевалы."),
-            new Species("Полярис", Element.Frost, 49, 15, 13, 8, "Полярное сияние", "Летает над ледяными вершинами.")
+            new Species("Полярис", Element.Frost, 49, 15, 13, 8, "Полярное сияние", "Летает над ледяными вершинами."),
+            new Species("Клеверок", Element.Nature, 26, 7, 5, 5, "Роса", "Прячет семена в ушах."),
+            new Species("Зарянка", Element.Light, 33, 10, 6, 10, "Блик крыла", "Поёт за миг до рассвета."),
+            new Species("Брызгун", Element.Tide, 30, 8, 7, 8, "Всплеск", "Стучит хвостом по воде."),
+            new Species("Углешип", Element.Flame, 27, 11, 8, 6, "Уголёк", "Носит тёплые угли на спине."),
+            new Species("Шелкопряд", Element.Spark, 34, 9, 9, 11, "Ток нити", "Тянет нити между стеблями."),
+            new Species("Глинорог", Element.Stone, 31, 7, 10, 9, "Толчок", "Спит в обломках колонн."),
+            new Species("Свечник", Element.Light, 28, 10, 5, 7, "Огонёк", "Парит над древними знаками."),
+            new Species("Скрипун", Element.Spark, 35, 8, 6, 5, "Щелчок", "Слышит гул подземных жил."),
+            new Species("Пескохвост", Element.Stone, 32, 11, 7, 10, "Песчинки", "Зарывается в осколки плит."),
+            new Species("Дымок", Element.Flame, 29, 9, 8, 8, "Дымный клык", "Засыпает у остывших печей."),
+            new Species("Снегоскок", Element.Frost, 26, 7, 9, 6, "Снежок", "Оставляет парные следы."),
+            new Species("Сумеречник", Element.Shadow, 33, 10, 10, 11, "Тихий взмах", "Охотится у тёмных окон."),
+            new Species("Нерпик", Element.Tide, 30, 8, 5, 9, "Струя", "Ныряет под тонкий лёд."),
+            new Species("Шишкин", Element.Nature, 27, 11, 6, 7, "Хвойный град", "Копит орешки под чешуёй."),
+            new Species("Морозница", Element.Frost, 34, 9, 7, 5, "Холодная пыль", "Рисует узоры на стёклах."),
+            new Species("Лучерог", Element.Light, 31, 7, 8, 10, "Луч рога", "Светится у входа в храм."),
+            new Species("Звонок", Element.Frost, 28, 10, 9, 8, "Перезвон", "Отзывается на эхо шагов."),
+            new Species("Тенелап", Element.Shadow, 35, 8, 10, 6, "Тёмный хват", "Прячется под ступенями."),
+            new Species("Искрозмей", Element.Spark, 32, 11, 5, 11, "Искра дуги", "Скользит по медным рунам."),
+            new Species("Звёздыш", Element.Light, 29, 9, 6, 9, "След звезды", "Следит за северным сиянием."),
+            new Species("Папоротник", Element.Nature, 26, 7, 7, 7, "Листопад", "Замирает среди зарослей."),
+            new Species("Капелька", Element.Tide, 33, 10, 8, 5, "Серп дождя", "Купается в брызгах водопада."),
+            new Species("Омутник", Element.Tide, 30, 8, 9, 10, "Рябь", "Собирает ракушки на отмели."),
+            new Species("Пенькоед", Element.Nature, 27, 11, 10, 8, "Жёлудь", "Питается трухой старых пней."),
+            new Species("Ночецвет", Element.Shadow, 34, 9, 5, 6, "Сонная пыль", "Раскрывает крылья в сумерках."),
+            new Species("Меднорог", Element.Flame, 31, 7, 6, 11, "Жар рога", "Греется возле рудных жил."),
+            new Species("Эхолик", Element.Shadow, 28, 10, 7, 9, "Отголосок", "Повторяет последние слова эха."),
+            new Species("Кремнекраб", Element.Stone, 35, 8, 8, 7, "Скол", "Щёлкает кремнем в темноте."),
+            new Species("Рудозмей", Element.Stone, 32, 11, 9, 5, "Крошево", "Ищет тёплые трещины."),
+            new Species("Фитилёк", Element.Flame, 29, 9, 10, 10, "Пых", "Светит хвостом в тоннелях."),
+            new Species("Луговей", Element.Nature, 40, 11, 9, 8, "Венок шипов", "Засевает поля на бегу."),
+            new Species("Златопёрая", Element.Light, 47, 14, 10, 13, "Ранний луч", "Оперением рассеивает туман."),
+            new Species("Плотинник", Element.Tide, 44, 12, 11, 11, "Речной вал", "Отводит паводок от деревень."),
+            new Species("Пеплоброн", Element.Flame, 41, 15, 12, 9, "Горн", "Плавит камни под панцирем."),
+            new Species("Вольтокрыл", Element.Spark, 48, 13, 13, 14, "Сеть молний", "Ловит молнии взмахом крыльев."),
+            new Species("Базальторог", Element.Stone, 45, 11, 14, 12, "Сдвиг плит", "Пробивает ходы в скалах."),
+            new Species("Солнцелик", Element.Light, 42, 14, 9, 10, "Белая дуга", "Хранит свет ушедших эпох."),
+            new Species("Грозоклешня", Element.Spark, 49, 12, 10, 8, "Двойной ток", "Питает разрядом механизмы руин."),
+            new Species("Дюнозмей", Element.Stone, 46, 15, 11, 13, "Кварцевый вихрь", "Собирает бурю из кварца."),
+            new Species("Пламеносец", Element.Flame, 43, 13, 12, 11, "Лавовый шквал", "Дышит жаром подземных рек."),
+            new Species("Сугробень", Element.Frost, 40, 11, 13, 9, "Белый наст", "Одним прыжком пересекает овраг."),
+            new Species("Полуночник", Element.Shadow, 47, 14, 14, 14, "Чёрный ветер", "Летает без звука даже в бурю."),
+            new Species("Льдовлас", Element.Tide, 44, 12, 9, 12, "Морской гул", "Находит полыньи по звуку."),
+            new Species("Кедробок", Element.Nature, 41, 15, 10, 10, "Корни гор", "На спине растут молодые кедры."),
+            new Species("Северница", Element.Frost, 48, 13, 11, 8, "Крылья зимы", "Будит метели над перевалом."),
+            new Species("Нимбозор", Element.Light, 45, 11, 12, 13, "Золотой круг", "Проводит путников сквозь пургу."),
+            new Species("Ледозвон", Element.Frost, 42, 14, 13, 11, "Хрустальный хор", "Его песня сковывает воду."),
+            new Species("Мракокраб", Element.Shadow, 49, 12, 14, 9, "Плен теней", "Смыкает клешни вокруг света."),
+            new Species("Громовержец", Element.Spark, 46, 15, 9, 14, "Грозовое кольцо", "Свивает кольца из молний."),
+            new Species("Кометар", Element.Light, 43, 13, 10, 12, "Падение кометы", "Уносит свет за горизонт."),
+            new Species("Чащегрив", Element.Nature, 40, 11, 11, 10, "Дыхание чащи", "Ведёт стаю по запаху мха."),
+            new Species("Ливнекрыл", Element.Tide, 47, 14, 12, 8, "Водяное перо", "Перелетает через ливни."),
+            new Species("Речной страж", Element.Tide, 44, 12, 13, 13, "Каскад", "Сдерживает течение хвостом."),
+            new Species("Дубощит", Element.Nature, 41, 15, 14, 11, "Гул дубрав", "Защищает гнёзда в дуплах."),
+            new Species("Бархатница", Element.Shadow, 48, 13, 9, 9, "Лунная завеса", "Путает следы тёмной пыльцой."),
+            new Species("Кузнец гор", Element.Flame, 45, 11, 10, 14, "Огненный таран", "Куёт доспехи ударами рогов."),
+            new Species("Глубинник", Element.Shadow, 42, 14, 11, 12, "Зов глубин", "Запоминает голоса пещеры."),
+            new Species("Геодон", Element.Stone, 49, 12, 12, 10, "Каменный зажим", "Выращивает жеоды на клешнях."),
+            new Species("Обсидианец", Element.Stone, 46, 15, 13, 8, "Лезвия недр", "Сбрасывает стеклянную чешую."),
+            new Species("Вулканар", Element.Flame, 43, 13, 14, 13, "Сердце вулкана", "Пробуждает спящие вулканы.")
         };
         public static string ElementName(Element e)
         {
@@ -94,12 +154,19 @@ namespace Entermon
             float m = skill ? 1.35f*Multiplier(a.Data.Type,d.Data.Type) : .8f;
             return Mathf.Max(1, Mathf.RoundToInt((baseD+Mathf.Clamp(roll,-2,2))*m*(guard ? .5f : 1f)));
         }
-        public static bool IsEvolved(int id) => (id>=6&&id<12)||(id>=24&&id<30)||id>=45;
-        public static int Evolution(int id,int level) => id>=0 && id<6 && level>=8 ? id+6 : id>=12 && id<18 && level>=10 ? id+12 : id>=30&&id<45&&level>=14 ? id+15 : id;
+        public static bool IsEvolved(int id) => (id>=6&&id<12)||(id>=24&&id<30)||(id>=45&&id<60)||id>=90;
+        public static int EvolutionLevel(int id){
+            if(id>=60&&id<90)return newLevels[(id-60)/5]+(id%5);
+            return id<6?8:id>=12&&id<18?10:id>=30&&id<45?14:0;
+        }
+        static readonly int[] newLevels={8,12,15,18,10,11};
+        public static int Evolution(int id,int level) => id>=60&&id<90&&level>=EvolutionLevel(id)?id+30: id>=0 && id<6 && level>=8 ? id+6 : id>=12 && id<18 && level>=10 ? id+12 : id>=30&&id<45&&level>=14 ? id+15 : id;
         public static float CaptureChance(Creature c) => Mathf.Clamp(.17f + .72f*(1f-c.HP/(float)c.MaxHP) - c.Level*.012f, .08f, .88f);
     }
     [Serializable] public sealed class Creature
     {
+        public bool Rare;
+        public string DisplayName=>(Rare?"★ ":"")+Data.Name;
         public int SpeciesId, Level=1, XP, HP, Energy=10;
         public Species Data => Rules.Dex[SpeciesId];
         public int MaxHP => Data.HP + Level*4;

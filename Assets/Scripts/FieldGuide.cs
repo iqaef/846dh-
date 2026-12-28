@@ -23,13 +23,17 @@ namespace Entermon {
     Mode lastPage;
     bool lastHome;
     Texture2D Face(int id){
+        if(id>=60){
+            if(!newFaces[id-60])newFaces[id-60]=WildArt.Texture(WildArt.Render(id,false,true),96);
+            return newFaces[id-60];
+        }
         int page=id/20;
         if(faces[page]==null)faces[page]=Expedition.Sheet("Face"+page,5,4,96);
         return faces[page][id%20]??monsters[id];
     }
-    void Portrait(int id,Rect r){
-        Fill(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),Visuals.ElementColor(Rules.Dex[id].Type));
-        GUI.DrawTexture(r,Face(id));
+    void Portrait(int id,Rect r,bool rare=false){
+        Fill(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),rare?Art.C("ffd664"):Visuals.ElementColor(Rules.Dex[id].Type));
+        GUI.DrawTexture(r,VariantFace(id,rare));
     }
     void Page(){
         if(mode!=lastPage||home!=lastHome){
@@ -73,19 +77,19 @@ namespace Entermon {
         }
     }
     void OpenEntry(int id){
-        selectedEntry=id;preview=0;previewStart=Time.unscaledTime;mode=Mode.Entry;
+        selectedEntry=id;rarePreview=Sparkle(id);preview=0;previewStart=Time.unscaledTime;mode=Mode.Entry;
     }
     void Preview(){
         float t=Time.unscaledTime-previewStart;
         int f=Mathf.Min(5,Mathf.FloorToInt(Mathf.Repeat(t,1.3f)*6));
         var m=(Motion)preview;
-        GUI.DrawTexture(new Rect(63,92,308,308),creatureAnimation.Frame(selectedEntry,m,f),ScaleMode.ScaleToFit);
+        GUI.DrawTexture(new Rect(63,92,308,308),creatureAnimation.Frame(selectedEntry,m,f,rarePreview),ScaleMode.ScaleToFit);
         Emote(m,new Rect(63,92,308,308),selectedEntry);
         Panel(new Rect(40,411,361,72));
         if(Btn(49,420,58,54,"◀")){preview=(preview+CreatureAnimation.Count-1)%CreatureAnimation.Count;previewStart=Time.unscaledTime;}
         GUI.Label(new Rect(109,421,222,52),CreatureAnimation.Names[preview],title);
         if(Btn(333,420,58,54,"▶")){preview=(preview+1)%CreatureAnimation.Count;previewStart=Time.unscaledTime;}
-        Portrait(selectedEntry,new Rect(442,119,72,72));
+        Portrait(selectedEntry,new Rect(442,119,72,72),rarePreview);
     }
     Texture2D HeroPose(int direction,int pose){
         if(traveller==null)traveller=Expedition.Sheet("Hero",6,4,96);
@@ -115,8 +119,8 @@ namespace Entermon {
         }
     }
     void CombatPortraits(){
-        Portrait(Ally.SpeciesId,new Rect(372,76,51,51));
-        Portrait(enemy.SpeciesId,new Rect(537,76,51,51));
+        Portrait(Ally,new Rect(372,76,51,51));
+        Portrait(enemy,new Rect(537,76,51,51));
         if(drinkUntil>Time.unscaledTime){
             GUI.DrawTexture(new Rect(42,233,108,108),HeroPose(3,drinkUntil-Time.unscaledTime>.35f?4:5));
             DrawGlow(new Rect(121,155,190,190),new Color(.38f,1,.62f,.72f));
@@ -131,13 +135,13 @@ namespace Entermon {
         else if(hit){m=c.HP<=0?Motion.Defeat:Motion.Hurt;f=(int)((phase-.45f)*6/.55f);}
         if(!ally&&pendingWin&&phase>=1){m=Motion.Defeat;f=5;}
         if(ally&&pendingWin&&phase>=1){m=Motion.Victory;f=Mathf.FloorToInt((t-animAt-.36f)*12);}
-        return creatureAnimation.Frame(c.SpeciesId,m,f);
+        return creatureAnimation.Frame(c.SpeciesId,m,f,c.Rare);
     }
     Texture2D Companion(){
         float t=Time.unscaledTime;
         Motion m=t<winUntil?Motion.Victory:t<talkUntil?Motion.Joy:
             Night&&t-moveAt>8?Motion.Sleep:t-moveAt>1?Motion.Breathe:Motion.Idle;
-        return creatureAnimation.Frame(Ally.SpeciesId,m,Mathf.FloorToInt(t*6)%6);
+        return creatureAnimation.Frame(Ally.SpeciesId,m,Mathf.FloorToInt(t*6)%6,Ally.Rare);
     }
  }
 }

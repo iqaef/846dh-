@@ -250,11 +250,17 @@ namespace Entermon {
         static readonly int[] Ruins={3,15,17,18,19,21,23};
         static readonly int[] North={30,31,32,36,37,38,39,40,41,42,43,44};
         static readonly int[] Shrine={30,32,33,34,35,38,41,44,45,46,47,50};
+        public static readonly int[] Habitats={0,1,3,4,6,7};
+        public static int WildId(int zone,int fallback,int roll){
+            int group=System.Array.IndexOf(Habitats,zone);
+            return group>=0&&roll<5?60+group*5+roll:fallback;
+        }
         public static Creature Encounter(int zone,int x,bool night=false){
             var pool=zone==7?Ruins:zone==6?East:zone==4?Shrine:zone==3?North:zone==1?Ruins:x>15?East:West;
             if(night&&(zone==0||zone==3)&&Random.value<.25f)pool=new[]{33,34,35};
             int level=zone==7?Random.Range(4,7):zone==6?Random.Range(2,5):zone==4?Random.Range(11,17):zone==3?Random.Range(8,13):zone==1?Random.Range(5,9):x>15?Random.Range(3,6):Random.Range(1,4);
-            return new Creature(pool[Random.Range(0,pool.Length)],level);
+            int species=WildId(zone,pool[Random.Range(0,pool.Length)],Random.Range(0,12));
+            return new Creature(species,level){Rare=Random.Range(0,64)==0};
         }
     }
 }
