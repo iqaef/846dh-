@@ -1,11 +1,10 @@
 using UnityEngine;
 namespace Entermon {
  public sealed partial class Game {
-    Texture2D hamlet, vistas, floors;
+    Texture2D hamlet, floors;
     void LoadScenicArt(){
         floors=Resources.Load<Texture2D>("Expedition/Floors");
         hamlet=Resources.Load<Texture2D>("Expedition/Hamlet");
-        vistas=Resources.Load<Texture2D>("Expedition/Vistas");
     }
     int ScenicCell(int k,int x,int y){
         if(!hamlet||!World.Outside(data.zone)||data.zone==3)return -1;
@@ -21,11 +20,11 @@ namespace Entermon {
         if(cell<0){GUI.DrawTexture(r,fallback);return;}
         GUI.DrawTextureWithTexCoords(r,hamlet,new Rect(cell%4*.25f+.001f,cell<4?.533f:.015f,.248f,cell<4?.466f:.49f));
     }
-    void SkyStage(Rect r){
+    void SkyStage(Rect r,int selected=-1){
         int arena=ArenaIndex();
-        if(!vistas){GUI.DrawTexture(r,arenas[arena]);return;}
-        int cell=arena==6||arena==7?3:arena==4||arena==5||arena==8?2:arena==1||data.zone==6?1:0;
-        GUI.DrawTextureWithTexCoords(r,vistas,new Rect(cell%2*.5f+.004f,cell<2?.504f:.004f,.492f,.492f));
+        int cell=selected>=0?selected:arena==6||arena==7?3:arena==4||arena==5||arena==8?2:arena==1||data.zone==6?1:0;
+        var image=StageArt(cell);
+        GUI.DrawTexture(r,image?image:arenas[arena],ScaleMode.ScaleAndCrop);
         if(Night&&cell<2)Fill(r,new Color(.05f,.09f,.27f,.43f));
     }
     void InteriorTile(Rect tile,int x,int y){

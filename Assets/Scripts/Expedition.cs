@@ -119,8 +119,7 @@ namespace Entermon {
                     float y=Mathf.Repeat(i*71-time*8,365);
                     DrawGlow(new Rect(x,y,15,15),new Color(1,.86f,.55f,.5f));
                 }
-                if(World.Outside(data.zone))
-                    for(int i=0;i<6;i++)GUI.DrawTexture(new Rect((i<3?-75:884)+i%3*31-drift*2,303+12*(i%3),106,106),grove[data.zone==3?8:i]??shortShadow);
+
             }
             GUI.EndGroup();
         }

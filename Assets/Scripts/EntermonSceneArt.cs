@@ -8,7 +8,7 @@ namespace Entermon {
         // Continuous, world-space landscape. No four-tile checkerboard, and no new textures per frame.
         internal static Texture2D Landscape(int[,] map,int zone){
             bool snow=zone==3;
-            const int scale=20;int w=map.GetLength(0)*scale,h=map.GetLength(1)*scale;
+            const int scale=28;int w=map.GetLength(0)*scale,h=map.GetLength(1)*scale;
             Color32[] brush=null;int bw=0,bh=0;
             var source=Resources.Load<TextAsset>("Expedition/Meadow");
             if(source){
@@ -42,10 +42,11 @@ namespace Entermon {
                 float x=(px+.5f)/scale,y=(py+.5f)/scale;int tx=px/scale,ty=py/scale;
                 x+=.12f*Mathf.Sin(y*2.7f+x*.6f)+.05f*Mathf.Sin(y*6.2f);
                 y+=.11f*Mathf.Sin(x*2.1f-y*.7f)+.04f*Mathf.Cos(x*7);
-                float dg=100,dd=100,dw=100,canopy=100;
+                float dg=100,dd=100,dw=100,canopy=100,roots=0;
                 for(int yy=Mathf.Max(0,ty-1);yy<=Mathf.Min(map.GetLength(1)-1,ty+1);yy++)for(int xx=Mathf.Max(0,tx-1);xx<=Mathf.Min(map.GetLength(0)-1,tx+1);xx++){
                     float a=x-xx-.5f,b=y-yy-.5f,d=a*a+b*b;
                     if(map[xx,yy]==2)canopy=Mathf.Min(canopy,d);
+                    if(map[xx,yy]==4)roots=Mathf.Max(roots,1.15f-1.6f*d);
                     switch(kinds[xx,yy]){case 0:dg=Mathf.Min(dg,d);break;case 1:dd=Mathf.Min(dd,d);break;default:dw=Mathf.Min(dw,d);break;}
                 }
                 float broad=SmoothNoise(px/57f,py/57f,19),grain=SmoothNoise(px/6f,py/6f,37);
@@ -86,6 +87,8 @@ namespace Entermon {
                 if(edge<0&&edge>-.18f&&grain>.47f)water=Color.Lerp(water,foam,.48f);
                 if(path>.78f&&grain>.72f)dirt=Color.Lerp(dirt,dirtLight,.28f);
                 Color c=Color.Lerp(Color.Lerp(grass,dirt,path),water,sea);
+                // Feather the ground shade across neighbouring tufts, independent of wind.
+                if(roots>0&&kinds[tx,ty]==0)c=Color.Lerp(c,snow?grassDark:shade,Mathf.Clamp01(roots)*(.23f+.16f*grain));
                 if(canopy<1.6f)c=Color.Lerp(c,shade,(1-canopy/1.6f)*(.18f+.22f*grain));
                 pixels[(h-1-py)*w+px]=(Color32)c;
             }

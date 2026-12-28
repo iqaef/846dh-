@@ -238,14 +238,6 @@ namespace Entermon {
             }
             return Done(t);
         }
-        internal static Texture2D GrassMotion(int frame,bool snow){
-            var t=Tex(32,32);R(t,0,0,32,32,Color.clear);
-            Color dark=C(snow?"617e8e":"385e46"),mid=C(snow?"a7c7c7":"76a05b"),hi=C(snow?"e0e6df":"c4d48a");
-            float wave=Mathf.Sin(frame*Mathf.PI/4f);
-            for(int i=0;i<11;i++){int x=3+Hash(i,4,19)%26,y=19+Hash(i,7,19)%11,h=5+Hash(i,2,19)%9;
-                int bend=Mathf.RoundToInt(wave*(2+i%3));L(t,x,y,x+bend-2,y-h,1,dark);L(t,x,y,x+bend+2,y-h+2,1,mid);P(t,x+bend+2,y-h+2,hi);}
-            return Done(t);
-        }
         internal static Texture2D EffectParticle(Element element,int variant){
             var t=Tex(32,32);R(t,0,0,32,32,Color.clear);
             Color main=ElementColor(element),hi=Color.Lerp(main,Color.white,.65f),dark=Color.Lerp(main,C("203344"),.45f);

@@ -14,6 +14,14 @@ namespace Entermon {
                 throw new BuildFailedException("Missing fieldbook picture or species notes");
             foreach(string prefix in new[]{"Kin","Rush"})
                 for(int i=0;i<3;i++)WildArt.Validate(System.IO.File.ReadAllBytes("Assets/Resources/Expedition/"+prefix+i+".bytes"));
+            for(int i=0;i<4;i++){
+                using(var f=System.IO.File.OpenRead("Assets/Resources/Expedition/Stage"+i+".bytes")){
+                    var header=new byte[24];
+                    if(f.Read(header,0,24)!=24||header[0]!=137||header[1]!=80||header[2]!=78||header[3]!=71||
+                       header[18]*256+header[19]<1280||header[22]*256+header[23]<720)
+                        throw new BuildFailedException("Invalid HD battle scene "+i);
+                }
+            }
             if(!System.IO.File.Exists("Assets/Resources/Expedition/Pass.png"))throw new BuildFailedException("Missing mountain pass");
             if(!System.IO.File.Exists("Assets/Resources/Expedition/Hearth.png"))throw new BuildFailedException("Missing house furniture");
             CheckAtlas("Grove",16,128);
