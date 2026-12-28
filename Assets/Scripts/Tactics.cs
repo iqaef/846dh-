@@ -21,7 +21,7 @@ namespace Entermon {
     }
  }
  public sealed partial class Game {
-    bool enemyWard;
+    bool enemyWard,ultimate;
     int effectSlot,hitValue;
     bool critical;
     float hitTime=-10;
@@ -32,11 +32,11 @@ namespace Entermon {
         bool block=player?enemyWard:guard;
         if(player)enemyWard=false;else guard=false;
         var element=a.Data.Type;
-        a.Energy=Mathf.Clamp(a.Energy-Tactics.Cost(slot),0,10);
+        ultimate=slot==3&&a.Energy==10;a.Energy=ultimate?0:Mathf.Clamp(a.Energy-Tactics.Cost(slot),0,10);
         float chance=Mathf.Clamp(.08f+(a.Data.Speed-b.Data.Speed)*.006f,.04f,.22f);
         critical=Random.value<(player?Pack.Crit(chance):chance);
         int dmg=Tactics.Hit(a,b,slot,block,weather,state,Random.Range(-2,3),critical);
-        if(!player)dmg=Pack.Protect(dmg);
+        if(ultimate){dmg+=dmg/3;message+=" Ульта! ";}if(!player)dmg=Pack.Protect(dmg);
         hitValue=Mathf.Min(b.HP,dmg);b.HP-=hitValue;
         message+=(player?"":"  Ответ • ")+Tactics.Name(a,slot)+(critical?" КРИТ":"")+" −"+hitValue+(block?" (щит)":"");
         if(slot==2){
@@ -124,7 +124,7 @@ namespace Entermon {
         for(int i=0;i<4;i++){
             int cost=Tactics.Cost(i);
             GUI.enabled=ready&&Ally.Energy>=cost;
-            string suffix=i==0?"+2":i==2?Tactics.Hint(Ally.Data.Type)+" · 2":i==3?"Сильный · 7":"Стихия · 3";
+            string suffix=i==0?"+2":i==2?Tactics.Hint(Ally.Data.Type)+" · 2":i==3?(Ally.Energy==10?"Ульта · 10":"Сильный · 7"):"Стихия · 3";
             string move=Tactics.Name(Ally,i);
             string caption=i==1&&move.Length>14?move+" · 3":move+"\n"+suffix;
             if(BattleBtn(21+158*i,428,154,49,caption,i==0?8:(int)Ally.Data.Type)){Attack(i);return;}

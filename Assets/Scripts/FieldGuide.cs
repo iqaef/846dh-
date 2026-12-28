@@ -80,7 +80,7 @@ namespace Entermon {
         selectedEntry=id;rarePreview=Sparkle(id);preview=0;previewStart=Time.unscaledTime;mode=Mode.Entry;
     }
     Texture2D HeroPose(int direction,int pose){
-        if(traveller==null)traveller=Expedition.Sheet("Hero",6,4,96);
+        if(traveller==null)Dress();
         return traveller[direction*6+pose]??heroes[direction,pose%3];
     }
     void Traveller(Vector2 pos,float ox,float oy,int step){
@@ -92,6 +92,7 @@ namespace Entermon {
         float rise=moving?Mathf.Sin(p*Mathf.PI)*(running?4:2):Mathf.Round(Mathf.Sin(t*3));
         if(!moving&&talkUntil>t)pose=talkUntil-t>.28f?4:5;
         float x=(pos.x-ox)*38-7,y=(pos.y-oy)*38-14-rise;
+        if(Mounted){GUI.DrawTexture(new Rect(x-7,y-1,66,66),Companion());y-=18;}
         GUI.DrawTexture(new Rect(x,y,52,52),HeroPose(facing,pose),ScaleMode.ScaleToFit);
         if(!moving&&talkUntil>t){
             Panel(new Rect(x+27,y-21,42,28));Text(x+39,y-21,27,25,"…");

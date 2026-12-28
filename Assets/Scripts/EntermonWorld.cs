@@ -339,6 +339,10 @@ namespace Entermon {
             int group=System.Array.IndexOf(Habitats,zone);
             return group>=0&&roll<5?60+group*5+roll:fallback;
         }
+        public static int Roamer(int zone,int x,int y){
+            var pool=zone==8?Coast:zone==6?East:zone==3?North:x>15?East:West;
+            return pool[(x*17+y*11)%pool.Length];
+        }
         public static Creature Encounter(int zone,int x,bool night=false){
             var pool=zone==8?Coast:zone==9?Vault:zone==10?Beacon:zone==7?Ruins:zone==6?East:zone==4?Shrine:zone==3?North:zone==1?Ruins:x>15?East:West;
             if(night&&(zone==0||zone==3)&&Random.value<.25f)pool=new[]{33,34,35};

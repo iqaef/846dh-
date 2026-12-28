@@ -21,7 +21,7 @@ namespace Entermon {
                 var t=new Texture2D(side,side,TextureFormat.RGBA32,false){
                     name=name+i,filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
                 t.LoadRawTextureData(buffer);
-                t.Apply(false,name!="Strikes"&&!name.StartsWith("Face",StringComparison.Ordinal)&&!name.StartsWith("Dex",StringComparison.Ordinal)&&!name.StartsWith("Leap",StringComparison.Ordinal));
+                t.Apply(false,name!="Hero"&&name!="Strikes"&&!name.StartsWith("Face",StringComparison.Ordinal)&&!name.StartsWith("Dex",StringComparison.Ordinal)&&!name.StartsWith("Leap",StringComparison.Ordinal));
                 result[i]=t;
             }
             return result;

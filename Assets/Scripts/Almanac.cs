@@ -19,7 +19,7 @@ namespace Entermon {
     public static bool CanClaim(int steps,int claimed)=>steps%240>=120&&claimed<NightId(steps);
  }
  public sealed partial class Game {
-    string SkyName=>!World.Outside(data.zone)?"Под крышей":weather==1?"Дождь":weather==2?"Снег":Night?"Луна":"Ясно";
+    string SkyName=>Storm?"Звёздная буря":!World.Outside(data.zone)?"Под крышей":weather==1?"Дождь":weather==2?"Снег":Night?"Луна":"Ясно";
     string ClockLabel=>(((data.worldSteps%240)/10+6)%24).ToString("00")+":"+((data.worldSteps%10)*6).ToString("00");
     Vector2Int Resident=>Almanac.Position(data.zone,data.worldSteps);
     string ResidentName=>data.zone==8?"Лоцман Юн":data.zone==0?"Лада":data.zone==3?"Северин":data.zone==5?"Ян":"Ива";
@@ -61,6 +61,11 @@ namespace Entermon {
         if(weather!=0)Fill(new Rect(0,0,722,456),new Color(.12f,.25f,.42f,.14f));
         if(twilight>0)Fill(new Rect(0,0,722,456),new Color(1,.44f,.14f,twilight*.16f));
         if(detail>0){
+            if(Storm)for(int i=0;i<detail*9;i++){
+                float x=Mathf.Repeat(i*153-t*79,722),y=Mathf.Repeat(i*83+t*133,456);
+                DrawGlow(new Rect(x-14,y-14,28,28),new Color(.44f,.67f,1,.69f));
+                Fill(new Rect(x,y,3,3),Color.white);
+            }
             if(!Night&&weather==0){
                 for(int i=0;i<4;i++){
                     float x=Mathf.Repeat(i*295+t*9-cameraOrigin.x*14,1150)-330;

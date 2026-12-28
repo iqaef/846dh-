@@ -65,7 +65,7 @@ namespace Entermon {
         ScriptLine(new Rect(x+63,51,150,20),Ally.HP+" / "+Ally.MaxHP+" HP",14,"fff1cb");
         float rx=x==12?246:489;
         Ribbon(new Rect(rx,10,243,64));
-        HudText(rx+10,13,226,region);
+        HudText(rx+10,13,226,region+"  "+data.x+", "+data.y);
         ScriptLine(new Rect(rx+10,35,221,17),ClockLabel+" · "+SkyName,14,"afdcd7");
         ScriptLine(new Rect(rx+10,52,224,18),"Монеты "+data.coins+"    Капсулы "+data.capsules,14,"ffdc99");
         if(Event.current.rawType==EventType.MouseUp)dx=dy=0;

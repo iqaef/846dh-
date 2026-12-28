@@ -167,9 +167,9 @@ namespace Entermon
     {
         public bool Rare;
         public string DisplayName=>(Rare?"★ ":"")+Data.Name;
-        public int SpeciesId, Level=1, XP, HP, Energy=10;
+        public int lineage; public int SpeciesId, Level=1, XP, HP, Energy=10;
         public Species Data => Rules.Dex[SpeciesId];
-        public int MaxHP => Data.HP + Level*4;
+        public int MaxHP => Data.HP + Level*4 + lineage;
         public int NextXP => 12+Level*8;
         public Creature(int id,int level) { SpeciesId=id; Level=level; Heal(); }
         public void Heal() { HP=MaxHP; Energy=10; }

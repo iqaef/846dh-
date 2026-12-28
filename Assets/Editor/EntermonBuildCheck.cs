@@ -14,6 +14,7 @@ namespace Entermon {
                 throw new BuildFailedException("Missing fieldbook picture or species notes");
             foreach(string prefix in new[]{"Kin","Rush"})
                 for(int i=0;i<3;i++)WildArt.Validate(System.IO.File.ReadAllBytes("Assets/Resources/Expedition/"+prefix+i+".bytes"));
+            if(!System.IO.File.Exists("Assets/Resources/Expedition/Hearth.png"))throw new BuildFailedException("Missing house furniture");
             CheckAtlas("Grove",16,128);
             CheckAtlas("Interior",16,128);
             CheckAtlas("Arenas",9,384);
@@ -33,6 +34,22 @@ namespace Entermon {
         }
         [MenuItem("Entermon/Validate core")]
         public static void Validate() {
+            if(Journey.Storm(171)||!Journey.Storm(172)||!Journey.Storm(207)||Journey.Storm(208)||!Journey.Storm(412))
+                throw new BuildFailedException("Storm window");
+            for(int side=1;side<=2;side++)for(int bond=0;bond<=2;bond++){
+                if(Journey.Ending(side,bond,false)!=side||Journey.Ending(side,bond,true)!=(bond==2?3:side))throw new BuildFailedException("Story branch");
+            }
+            var fighters=new[]{new Creature(1,1),new Creature(2,1),new Creature(3,1),new Creature(4,1)};
+            for(int mask=0;mask<16;mask++){
+                for(int i=0;i<4;i++)fighters[i].HP=(mask>>i)&1;
+                for(int i=0;i<4;i++){
+                    int next=Journey.Next(fighters,i);
+                    if(mask==0?next!=-1:next<0||fighters[next].HP==0)throw new BuildFailedException("Invalid pair turn");
+                    for(int j=1;j<=4&&((i+j)%4)!=next;j++)if(fighters[(i+j)%4].HP>0)throw new BuildFailedException("Skipped healthy fighter");
+                }
+            }
+            var mother=new Creature(1,50){lineage=12};var father=new Creature(2,50){lineage=9};
+            if(Journey.Inherit(mother,father)!=12||mother.MaxHP!=mother.Data.HP+212||Journey.Pair(Element.Flame,Element.Flame)||!Journey.Pair(Element.Flame,Element.Tide))throw new BuildFailedException("Journey rules");
             if(Rules.Dex.Length!=120) throw new BuildFailedException("Expected 120 species.");
             var additions=new HashSet<int>();
             foreach(int zone in World.Habitats){
@@ -185,10 +202,13 @@ namespace Entermon {
         }
         static void CheckMap(int zone,int x,int y){
             var map=World.Create(zone);var seen=new bool[map.GetLength(0),map.GetLength(1)];var queue=new Queue<Vector2Int>();
+            var cache=Journey.Cache(map,zone);
+            if(!World.Walkable(map[cache.x,cache.y]))throw new BuildFailedException("Blocked cache "+zone);
             if(!World.Walkable(map[x,y]))throw new BuildFailedException("Blocked spawn.");
             var directions=new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right};
             queue.Enqueue(new Vector2Int(x,y));seen[x,y]=true;
             while(queue.Count>0){var p=queue.Dequeue();foreach(var d in directions){var n=p+d;if(n.x<0||n.y<0||n.x>=map.GetLength(0)||n.y>=map.GetLength(1)||seen[n.x,n.y]||!World.Walkable(map[n.x,n.y]))continue;seen[n.x,n.y]=true;queue.Enqueue(n);}}
+            if(!seen[cache.x,cache.y])throw new BuildFailedException("Unreachable cache");
             for(int j=1;j<map.GetLength(1)-1;j++)for(int i=1;i<map.GetLength(0)-1;i++){
                 int k=map[i,j];if(World.Walkable(k)&&!seen[i,j])throw new BuildFailedException("Isolated walkable tile in zone "+zone+" at "+i+","+j);
                 if(k!=5&&k!=6&&k!=7&&k!=8&&k!=9&&k!=12&&k!=14)continue;
