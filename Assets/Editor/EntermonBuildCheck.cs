@@ -38,6 +38,15 @@ namespace Entermon {
             #if UNITY_EDITOR
             if(!Game.CheckJourneySave())throw new BuildFailedException("Journey save round trip");
 #endif
+            if(Tactics.Spend(3,10)!=10||Tactics.Spend(3,9)!=7||Tactics.Spend(0,0)!=-2)throw new BuildFailedException("Attack cost");
+            for(int kind=0;kind<4;kind++){
+                var stance=new PassStance{kind=kind};
+                int hit=kind==3?0:kind;
+                stance.Hit(hit,12);
+                if(stance.marks!=1||stance.Skip())throw new BuildFailedException("Early stance break");
+                if(stance.Hit(kind==3?1:hit,12)!=16||!stance.Skip()||stance.Skip()||stance.marks!=0)throw new BuildFailedException("Stance interruption");
+                if(stance.Transform(51,100)||!stance.Transform(50,100)||stance.Transform(12,100)||stance.kind==kind)throw new BuildFailedException("Second phase");
+            }
             for(int choices=0;choices<32;choices++){
                 var trek=new Crossing();trek.Start(50);int total=0;
                 for(int stop=0;stop<5;stop++){

@@ -7,6 +7,7 @@ namespace Entermon {
     public static string Hint(Element e)=>hints[(int)e];
     public static string Name(Creature a,int slot)=>Name(a.Data,slot);
     public static string Name(Species a,int slot)=>slot==0?"Удар":slot==1?a.Move:slot==2?arts[(int)a.Type]:finishers[(int)a.Type];
+    public static int Spend(int slot,int energy)=>slot==3&&energy==10?10:Cost(slot);
     public static int Cost(int slot)=>slot==0?-2:slot==1?3:slot==2?2:7;
     public static int Choose(Creature a,Creature b,float roll){
         if(a.Energy>=7&&roll<.28f&&Rules.Multiplier(a.Data.Type,b.Data.Type)>=1)return 3;
@@ -32,7 +33,7 @@ namespace Entermon {
         bool block=player?enemyWard:guard;
         if(player)enemyWard=false;else guard=false;
         var element=a.Data.Type;
-        ultimate=slot==3&&a.Energy==10;a.Energy=ultimate?0:Mathf.Clamp(a.Energy-Tactics.Cost(slot),0,10);
+        ultimate=slot==3&&a.Energy==10;a.Energy=Mathf.Clamp(a.Energy-Tactics.Spend(slot,a.Energy),0,10);
         float chance=Mathf.Clamp(.08f+(a.Data.Speed-b.Data.Speed)*.006f,.04f,.22f);
         critical=Random.value<(player?Pack.Crit(chance):chance);
         int dmg=Tactics.Hit(a,b,slot,block,weather,state,Random.Range(-2,3),critical);
@@ -43,7 +44,15 @@ namespace Entermon {
             if(counter){riposte=true;dmg+=Mathf.Max(1,dmg/2);counter=false;message+="Контратака! ";}
             if(slot==0&&Charm(2))a.HP=Mathf.Min(a.MaxHP,a.HP+Mathf.Max(1,a.MaxHP*8/100));
         }else if(block&&slot==3&&arenaStage<0)counter=true;
+        if(passFight){
+            if(player)StanceHit(slot,ref dmg);
+            else dmg=stance.Reply(dmg);
+        }
         hitValue=Mathf.Min(b.HP,dmg);b.HP-=hitValue;
+        if(passFight&&!player&&stance.kind==2&&!block&&hitValue>0){
+            int drain=Mathf.Min(a.MaxHP-a.HP,Mathf.Max(1,hitValue/3));
+            a.HP+=drain;if(drain>0)message+=" Вампир +"+drain+" HP. ";
+        }
         message+=(player?"":"  Ответ • ")+Tactics.Name(a,slot)+(critical?" КРИТ":"")+" −"+hitValue+(block?" (щит)":"");
         if(slot==2){
             int heal=0;
@@ -61,6 +70,7 @@ namespace Entermon {
             }
             if(heal>0){heal=Mathf.Min(a.MaxHP-a.HP,heal);a.HP+=heal;message+=" +"+heal+" HP";}
         }else if(slot!=0&&b.HP>0)ApplyEffect(player,element);
+        if(passFight&&player)StanceShift();
         audioSystem.Play(slot==0?1:2);
         effectSlot=slot;lastSkill=slot!=0;effectElement=element;
         animAt=Time.unscaledTime;animSide=player?1:-1;hitTime=animAt+.2f;hitSide=animSide;
@@ -72,6 +82,10 @@ namespace Entermon {
         var before=enemyCondition;
         bool stunned=Tick(enemy,ref enemyCondition,ref enemyTurns);
         if(enemy.HP==0){Finish(true);return;}
+        if(passFight&&stance.Skip()){
+            stunned=true;
+            message+=" Враг пропускает ход.";
+        }
         if(!stunned){
             int slot=arenaStage<0?IntentSlot():League.Choose(arenaStage,enemy,Ally,arenaTurn++,Random.value);
             ResolveMove(false,slot,before);
@@ -133,6 +147,13 @@ namespace Entermon {
             string suffix=i==0?"+2":i==2?Tactics.Hint(Ally.Data.Type)+" · 2":i==3?(Ally.Energy==10?"Ульта · 10":"Сильный · 7"):"Стихия · 3";
             string move=Tactics.Name(Ally,i);
             string caption=i==1&&move.Length>14?move+" · 3":move+"\n"+suffix;
+            if(passFight&&stance.Matches(i)){
+                Fill(new Rect(23+158*i,424,150,4),Art.C("ffcf68"));
+                if(stance.marks==1&&GUI.enabled){
+                    string charge=i==0?"+2":"−"+Tactics.Spend(i,Ally.Energy);
+                    caption=move.Length>14?"Пробой • "+charge:move+"\nПробой • "+charge;
+                }
+            }
             if(BattleBtn(21+158*i,428,154,49,caption,i==0?8:(int)Ally.Data.Type)){Attack(i);return;}
         }
         GUI.enabled=ready;
@@ -148,10 +169,15 @@ namespace Entermon {
         }
         GUI.enabled=ready&&data.team.Count>1;
         if(Btn(337,481,154,45,"Смена")){chooseSwitch=true;return;}
+        if(passFight){
+            GUI.enabled=ready;
+            if(Btn(495,481,154,45,"Стойки"))tacticsOpen=true;
+            StancePanel(ready);return;
+        }
         GUI.enabled=ready&&!bossBattle;
         if(Btn(495,481,154,45,"Убежать")){mode=Mode.Explore;audioSystem.SetBattle(false);message="Вы покинули бой.";Persist();return;}
         GUI.enabled=ready&&!bossBattle&&data.capsules>0;
-        if(BattleBtn(655,428,282,98,passFight?"Перевал • поимка закрыта":arenaStage>=0?"Бой лиги · поимка закрыта":bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules,9))Capture();
+        if(BattleBtn(655,428,282,98,arenaStage>=0?"Бой лиги · поимка закрыта":bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules,9))Capture();
         GUI.enabled=true;
     }
  }

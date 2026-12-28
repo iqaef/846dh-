@@ -122,6 +122,7 @@ namespace Entermon {
         if(attacking){m=lastSkill?Motion.Skill:Motion.Attack;f=CreatureAnimation.Sample(phase);}
         else if(ally&&braceUntil>t){m=Motion.Guard;f=CreatureAnimation.Sample((t-braceStart)/Mathf.Max(.01f,braceUntil-braceStart));}
         else if(hit){m=c.HP<=0?Motion.Defeat:Motion.Hurt;f=CreatureAnimation.Sample((phase-.45f)/.55f);}
+        if(!ally&&passFight&&t<brokenUntil&&!hit&&c.HP>0){m=Motion.Stun;f=CreatureAnimation.Loop(m,t,c.SpeciesId);}
         if(ally&&pendingKnockout&&phase>=1){m=Motion.Defeat;f=CreatureAnimation.Frames-1;}
         if(!ally&&pendingWin&&phase>=1){m=Motion.Defeat;f=CreatureAnimation.Frames-1;}
         if(ally&&pendingWin&&phase>=1){m=Motion.Victory;f=CreatureAnimation.Sample((t-animAt-.36f)*2);}

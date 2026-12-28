@@ -64,6 +64,7 @@ namespace Entermon {
         if(arenaStage>=0)return;
         intent=Tactics.Choose(enemy,Ally,UnityEngine.Random.value);
         if(passFight&&Pass.Final&&enemy.Energy>=7)intent=3;
+        else if(passFight&&stance.kind==3&&enemy.Energy>=3)intent=1;
     }
     int IntentSlot()=>enemy.Energy>=Tactics.Cost(intent)?intent:0;
     bool Charm(int id)=>arenaStage<0&&Pass.Has(id);
@@ -72,9 +73,11 @@ namespace Entermon {
         int next=IntentSlot();
         Ribbon(new Rect(313,10,334,46));
         string move=next==3?"Сильный удар • щит даст контратаку":Tactics.Name(enemy,next);
-        ScriptLine(new Rect(320,12,320,42),counter?"Контратака готова • урон +50%":"Далее: "+move,16,next==3?"ffd297":"c9f5e1",true,true);
+        ScriptLine(new Rect(320,12,320,42),passFight&&stance.interrupted?"Пробой • враг пропускает ответ":counter?"Контратака готова • урон +50%":"Далее: "+move,16,next==3?"ffd297":"c9f5e1",true,true);
     }
     void BeginPassFight(bool hard){
+        stance=new PassStance{kind=PassStance.Style(Pass.attempt,Pass.stage,hard)};
+        brokenUntil=shiftUntil=-1;tacticsOpen=false;
         passFight=true;hardRoute=hard;usedMedicine=riposte=false;Persist();
         BeginBattle(new Creature(Pass.Opponent(hard),Pass.Rank(hard)),true);
         message=stops[Pass.stage]+"   •   "+enemy.DisplayName+"   •   Награда "+Pass.Reward(hard)+" монет";
@@ -97,9 +100,9 @@ namespace Entermon {
             foreach(var c in data.team){c.HP=Mathf.Max(1,c.MaxHP/3);c.Energy=4;}
             TakeHome(true);return;
         }
-        int reward=Pass.Reward(hardRoute);
+        int extra=Mathf.Min(3,stance.breaks)*4;Pass.stash+=extra;int reward=Pass.Reward(hardRoute)+extra;
         data.wins++;Pass.Credit(hardRoute,usedMedicine,riposte);Pass.Advance(hardRoute);audioSystem.Play(4);
-        passNews="Победа! В сумке ещё "+reward+" монет. Отряд сохраняет здоровье и энергию между боями.";
+        passNews="Победа! В сумке ещё "+reward+" монет."+(extra>0?" За пробои включено "+extra+" монет.":" Отряд сохраняет здоровье и энергию между боями.");
         if(Pass.stage==5)TakeHome(false);else Persist();
     }
     void RestOrInvest(bool invest){
@@ -117,7 +120,9 @@ namespace Entermon {
         Ribbon(new Rect(x,365,333,151));
         Portrait(id,new Rect(x+13,379,62,62));
         ScriptLine(new Rect(x+86,371,235,37),Rules.Dex[id].Name+"  ·  ур. "+Pass.Rank(hard),18,"ffe5ac",true);
-        ScriptLine(new Rect(x+86,411,235,33),Rules.ElementName(Rules.Dex[id].Type)+"   ×"+Rules.Multiplier(Ally.Data.Type,Rules.Dex[id].Type).ToString("0.##"),16,"bceadc");
+        ScriptLine(new Rect(x+86,405,235,22),Rules.ElementName(Rules.Dex[id].Type)+"   ×"+Rules.Multiplier(Ally.Data.Type,Rules.Dex[id].Type).ToString("0.##"),16,"bceadc");
+        int kind=PassStance.Style(Pass.attempt,Pass.stage,hard);
+        ScriptLine(new Rect(x+84,426,243,24),PassStance.Names[kind]+" • "+PassStance.Weak[kind],14,"ffcd82",true);
         if(Btn(x+10,452,313,54,(hard?"Опасный путь":"Тихая тропа")+"  +"+Pass.Reward(hard)))BeginPassFight(hard);
     }
     void PassPage(){
@@ -158,7 +163,7 @@ namespace Entermon {
             ScriptLine(new Rect(32,467,547,52),Pass.charm==0?"Выберите талисман после первой победы.":Crossing.Effects[Pass.charm],16,"b6ece1");
             if(Btn(597,412,324,91,"Начать поход")){
                 int rank=1;foreach(var c in data.team)rank=Mathf.Max(rank,c.Level);
-                Pass.Start(rank);passNews="Противника можно выбрать. Множитель показывает силу вашей стихии.";Persist();
+                Pass.Start(rank);passNews="Два удара по слабости прервут ответ врага. За каждый пробой +4 монеты, до 12 за бой.";Persist();
             }
             return;
         }
