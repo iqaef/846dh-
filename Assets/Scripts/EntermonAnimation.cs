@@ -63,9 +63,19 @@ namespace Entermon {
             Frame(id,Motion.Idle,0);Frame(id,Motion.Attack,0);Frame(id,Motion.Hurt,0);
         }
         void Release(int key){
-            foreach(var t in cache[key].frames)if(t)Object.Destroy(t);
+            foreach(var t in cache[key].frames)if(t){
+                if(Application.isPlaying)Object.Destroy(t);
+                else Object.DestroyImmediate(t);
+            }
             cache.Remove(key);
         }
+#if UNITY_EDITOR
+        internal void DisposeAudit(){
+            while(order.Count>0)Release(order.Dequeue());
+            foreach(var sheet in new[]{sources,strikes,leaps[0],leaps[1],leaps[2]})
+                if(sheet!=null)foreach(var t in sheet)if(t)Object.DestroyImmediate(t);
+        }
+#endif
         internal void Retain(int ally,int enemy){
             int n=order.Count;
             while(n-->0){
@@ -86,7 +96,11 @@ namespace Entermon {
         internal static int Loop(Motion m,float seconds,int id){
             float rate=m==Motion.Sleep?.44f:m==Motion.Breathe?.68f:m==Motion.Stun?1.8f:
                 Rig[id]=='W'?1.48f:Rig[id]=='H'?.72f:Rig[id]=='F'?.82f:1.04f;
-            return (int)(seconds*rate*(1+(id%5-2)*.035f)*Frames)%Frames;
+            // Offset breathing between neighbours and let the pace rise and fall gently.
+            float beat=seconds*rate*(1+(id%5-2)*.035f);
+            float offset=(id*7%13)/13f;
+            float drift=.055f*Sin(beat*2.1f+offset*6.28f);
+            return (int)((beat+offset+drift+1)*Frames)%Frames;
         }
         internal static int PreviewFrame(Motion m,float seconds,int id){
             if(m==Motion.Idle||m==Motion.Breathe||m==Motion.Sleep||m==Motion.Stun)
@@ -104,10 +118,16 @@ namespace Entermon {
             float angle=f*(6.2831853f/Frames),v=Sin(angle),lag=Sin(angle-.92f);
             float a=Pulse[f],u=f/(Frames-1f),dx=0,dy=0,sx=1,sy=1,lean=0,flash=0;
             float power=heavy?.64f:wing?1.12f:1;
+            float follow=Sin(angle*2+id*.71f);
+            float flick=0;
             bool key=false;
             switch(m){
                 case Motion.Idle:
-                    dy=wing||floaty?4*v:0;sy+=v*.024f;lean=lag*1.6f;break;
+                    dy=wing||floaty?4*v:0;
+                    sy+=v*(heavy?.032f:.024f);
+                    lean=lag*1.6f;
+                    flick=follow*(heavy?1.1f:2.5f);
+                    break;
                 case Motion.Breathe:sy+=v*.046f;sx-=.022f*v;power*=.55f;break;
                 case Motion.Sleep:sy=.72f+.022f*v;sx=1.02f;lean=-5;power*=.23f;break;
                 case Motion.Joy:key=f>=4&&f<=7;dy=10*a;sy+=Lift[f];lean=4*v;break;
@@ -142,26 +162,27 @@ namespace Entermon {
                 if(coil)shift+=ripple*6*(1-low);
                 if(floaty)shift+=ripple*5*low;
                 if(heavy)shift+=trail*high*4;
+                shift+=high*high*flick;
                 for(int x=0;x<128;x++){
                     float horizontal=Mathf.Clamp01(Mathf.Min(x,127-x)/16f);
                     float xx=(x-64-(dx+shift)*horizontal)/sx+64,yy=h;
                     float origin=xx;
                     float side=(xx-64)/64,edge=side*side;
                     if(wing){
-                        yy-=edge*(wave*10+trail*4);
+                        yy-=edge*(wave*10+trail*4+high*flick);
                         xx-=side*high*trail*5;
                     }else if(swim||coil){
-                        yy-=edge*(side>0?trail*8:wave*4);
+                        yy-=edge*(side>0?trail*8+flick:wave*4);
                         xx-=ripple*edge*3;
                     }else if(rig=='C'){
-                        yy-=edge*(wave*7+side*trail*4);
+                        yy-=edge*(wave*7+side*(trail*4+flick));
                         xx-=side*low*trail*5;
                     }else if(floaty){
-                        yy-=edge*trail*5;xx-=side*low*wave*6;
+                        yy-=edge*(trail*5+low*flick);xx-=side*low*wave*6;
                     }else{
                         // Offset the ears, muzzle and trailing plume independently of planted feet.
                         xx-=high*trail*(heavy?2:4);
-                        yy-=(1-low)*edge*(side>0?trail*7:wave*4);
+                        yy-=(1-low)*edge*(side>0?trail*7+flick:wave*4);
                         if(rig=='B')yy-=high*wave*4;
                     }
                     xx=origin+(xx-origin)*horizontal;

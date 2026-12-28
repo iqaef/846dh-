@@ -48,7 +48,7 @@ namespace Entermon {
                     if(player){allyTurns=0;allyCondition=Condition.None;}else{enemyTurns=0;enemyCondition=Condition.None;}
                     message+=" • очищение";break;
                 case Element.Stone:
-                    if(player){guard=true;braceUntil=Time.unscaledTime+.85f;}else enemyWard=true;
+                    if(player){guard=true;braceStart=Time.unscaledTime;braceUntil=braceStart+.85f;}else enemyWard=true;
                     message+=" • щит";break;
                 case Element.Spark:b.Energy=Mathf.Max(0,b.Energy-3);message+=" • разряд";break;
                 default:if(b.HP>0)ApplyEffect(player,element,true);break;
@@ -120,7 +120,7 @@ namespace Entermon {
         GUI.enabled=ready;
         if(BattleBtn(21,481,154,45,"Щит  +3",11)){
             message="";if(!PlayerStatus())return;
-            guard=true;braceUntil=Time.unscaledTime+.55f;Ally.Energy=Mathf.Min(10,Ally.Energy+3);message="Защита.";EnemyTurn();return;
+            guard=true;braceStart=Time.unscaledTime;braceUntil=braceStart+.55f;Ally.Energy=Mathf.Min(10,Ally.Energy+3);message="Защита.";EnemyTurn();return;
         }
         GUI.enabled=ready&&data.tonics>0&&Ally.HP<Ally.MaxHP;
         if(BattleBtn(179,481,154,45,"Лечение · "+data.tonics,10)){
