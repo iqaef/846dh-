@@ -14,6 +14,7 @@ namespace Entermon {
                 throw new BuildFailedException("Missing fieldbook picture or species notes");
             foreach(string prefix in new[]{"Kin","Rush"})
                 for(int i=0;i<3;i++)WildArt.Validate(System.IO.File.ReadAllBytes("Assets/Resources/Expedition/"+prefix+i+".bytes"));
+            if(!System.IO.File.Exists("Assets/Resources/Expedition/Pass.png"))throw new BuildFailedException("Missing mountain pass");
             if(!System.IO.File.Exists("Assets/Resources/Expedition/Hearth.png"))throw new BuildFailedException("Missing house furniture");
             CheckAtlas("Grove",16,128);
             CheckAtlas("Interior",16,128);
@@ -37,6 +38,22 @@ namespace Entermon {
             #if UNITY_EDITOR
             if(!Game.CheckJourneySave())throw new BuildFailedException("Journey save round trip");
 #endif
+            for(int choices=0;choices<32;choices++){
+                var trek=new Crossing();trek.Start(50);int total=0;
+                for(int stop=0;stop<5;stop++){
+                    bool risk=(choices&(1<<stop))!=0;
+                    if(!trek.Camp){
+                        if(trek.Opponent(risk)>=Rules.Dex.Length||trek.Rank(risk)>50)throw new BuildFailedException("Pass opponent");
+                        total+=(risk?2:1)*(stop==0?15:stop==2?25:55);
+                        trek.Credit(risk,false,false);
+                    }
+                    trek.Advance(risk);
+                }
+                if(trek.Payout(false)!=total||trek.Payout(false)!=0||trek.open||trek.clears!=1||!trek.Known(trek.charm))
+                    throw new BuildFailedException("Pass payout");
+                trek.Start(3);trek.Advance(true);
+                if(trek.Payout(true)!=10||trek.clears!=1)throw new BuildFailedException("Pass defeat");
+            }
             if(Journey.Storm(171)||!Journey.Storm(172)||!Journey.Storm(207)||Journey.Storm(208)||!Journey.Storm(412))
                 throw new BuildFailedException("Storm window");
             for(int side=1;side<=2;side++)for(int bond=0;bond<=2;bond++){

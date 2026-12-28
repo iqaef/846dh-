@@ -13,6 +13,8 @@ namespace Entermon {
         if(s==null||s.team==null||s.team.Count==0||!s.team.TrueForAll(ValidCreature))return null;
         if(s.reserve==null)s.reserve=new List<Creature>();
         s.reserve.RemoveAll(c=>!ValidCreature(c));
+        if(s.crossing==null||s.crossing.stage<0||s.crossing.stage>4)s.crossing=new Crossing();
+        if(!s.crossing.Known(s.crossing.charm))s.crossing.charm=0;
         if(s.journey==null)s.journey=new Journey();
         if(s.pack==null)s.pack=new Workshop();
         if(s.echo==null)s.echo=new EchoStory();
@@ -46,7 +48,7 @@ namespace Entermon {
             active=data.team.FindIndex(a=>a.HP>0);
             if(active<0){foreach(var c in data.team)c.Heal();active=0;}
         }
-        mode=Mode.Explore;
+        mode=Pass.open?Mode.Crossing:Mode.Explore;
         message=(restored?"Загружена резервная копия. ":"С возвращением! ")+region;
     }
     void Persist(){
@@ -58,10 +60,10 @@ namespace Entermon {
     }
 #if UNITY_EDITOR
     public static bool CheckJourneySave(){
-        var s=new Save();s.team.Add(new Creature(1,8){lineage=4});s.journey.hair=3;s.journey.egg=5;s.journey.album.Add(new Study{id=111,frame=7,rare=true});
+        var s=new Save();s.team.Add(new Creature(1,8){lineage=4});s.crossing.Start(8);s.crossing.Advance(true);s.journey.hair=3;s.journey.egg=5;s.journey.album.Add(new Study{id=111,frame=7,rare=true});
         var copy=DecodeSave(JsonUtility.ToJson(s));
         var legacy=DecodeSave("{\"team\":[{\"SpeciesId\":0,\"Level\":3,\"HP\":9}]}");
-        return copy!=null&&copy.team[0].lineage==4&&copy.journey.hair==3&&copy.journey.egg==5&&copy.journey.album.Count==1&&copy.journey.album[0].rare&&
+        return copy!=null&&copy.crossing.open&&copy.crossing.stage==1&&copy.team[0].lineage==4&&copy.journey.hair==3&&copy.journey.egg==5&&copy.journey.album.Count==1&&copy.journey.album[0].rare&&
             legacy!=null&&legacy.journey!=null&&legacy.team[0].HP==9&&DecodeSave("{}")==null&&DecodeSave("{")==null;
     }
 #endif

@@ -111,7 +111,8 @@ namespace Entermon {
             float time=Time.unscaledTime;
             GUI.BeginGroup(new Rect(0,0,960,365));
             float drift=detail>0?8*Mathf.Sin(time*.32f):0;
-            SkyStage(new Rect(-14+drift,-92,988,556));
+            if(passFight&&gorge)GUI.DrawTexture(new Rect(-14+drift,-92,988,556),gorge,ScaleMode.ScaleAndCrop);
+            else SkyStage(new Rect(-14+drift,-92,988,556));
             if(detail>0){
                 for(int i=0;i<detail*5;i++){
                     float x=Mathf.Repeat(i*193+time*15,960);

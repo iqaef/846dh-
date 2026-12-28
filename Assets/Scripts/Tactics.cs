@@ -37,6 +37,12 @@ namespace Entermon {
         critical=Random.value<(player?Pack.Crit(chance):chance);
         int dmg=Tactics.Hit(a,b,slot,block,weather,state,Random.Range(-2,3),critical);
         if(ultimate){dmg+=dmg/3;message+=" Ульта! ";}if(!player)dmg=Pack.Protect(dmg);
+        if(player){
+            if(firstStrike&&Charm(1)){dmg+=Mathf.Max(1,dmg*2/5);message+="Клык! ";}
+            firstStrike=false;
+            if(counter){riposte=true;dmg+=Mathf.Max(1,dmg/2);counter=false;message+="Контратака! ";}
+            if(slot==0&&Charm(2))a.HP=Mathf.Min(a.MaxHP,a.HP+Mathf.Max(1,a.MaxHP*8/100));
+        }else if(block&&slot==3&&arenaStage<0)counter=true;
         hitValue=Mathf.Min(b.HP,dmg);b.HP-=hitValue;
         message+=(player?"":"  Ответ • ")+Tactics.Name(a,slot)+(critical?" КРИТ":"")+" −"+hitValue+(block?" (щит)":"");
         if(slot==2){
@@ -67,10 +73,10 @@ namespace Entermon {
         bool stunned=Tick(enemy,ref enemyCondition,ref enemyTurns);
         if(enemy.HP==0){Finish(true);return;}
         if(!stunned){
-            int slot=arenaStage<0?Tactics.Choose(enemy,Ally,Random.value):League.Choose(arenaStage,enemy,Ally,arenaTurn++,Random.value);
+            int slot=arenaStage<0?IntentSlot():League.Choose(arenaStage,enemy,Ally,arenaTurn++,Random.value);
             ResolveMove(false,slot,before);
         }
-        guard=false;
+        guard=false;PlanEnemy();
         // Hold the defeated creature on screen until the impact has finished.
         if(Ally.HP==0){
             pendingKnockout=true;
@@ -130,14 +136,14 @@ namespace Entermon {
             if(BattleBtn(21+158*i,428,154,49,caption,i==0?8:(int)Ally.Data.Type)){Attack(i);return;}
         }
         GUI.enabled=ready;
-        if(BattleBtn(21,481,154,45,"Щит  +3",11)){
+        if(BattleBtn(21,481,154,45,Charm(3)?"Щит  +5":"Щит  +3",11)){
             message="";if(!PlayerStatus())return;
-            guard=true;braceStart=Time.unscaledTime;braceUntil=braceStart+.55f;Ally.Energy=Mathf.Min(10,Ally.Energy+3);message="Защита.";EnemyTurn();return;
+            guard=true;braceStart=Time.unscaledTime;braceUntil=braceStart+.55f;Ally.Energy=Mathf.Min(10,Ally.Energy+(Charm(3)?5:3));message="Защита.";EnemyTurn();return;
         }
         GUI.enabled=ready&&data.tonics>0&&Ally.HP<Ally.MaxHP;
         if(BattleBtn(179,481,154,45,"Лечение · "+data.tonics,10)){
             message="";if(!PlayerStatus())return;
-            data.tonics--;drinkUntil=Time.unscaledTime+.65f;int hp=Mathf.Min(25,Ally.MaxHP-Ally.HP);
+            usedMedicine=true;data.tonics--;drinkUntil=Time.unscaledTime+.65f;int hp=Mathf.Min(25,Ally.MaxHP-Ally.HP);
             Ally.HP+=hp;message="Лечение +"+hp+" HP.";EnemyTurn();return;
         }
         GUI.enabled=ready&&data.team.Count>1;
@@ -145,7 +151,7 @@ namespace Entermon {
         GUI.enabled=ready&&!bossBattle;
         if(Btn(495,481,154,45,"Убежать")){mode=Mode.Explore;audioSystem.SetBattle(false);message="Вы покинули бой.";Persist();return;}
         GUI.enabled=ready&&!bossBattle&&data.capsules>0;
-        if(BattleBtn(655,428,282,98,arenaStage>=0?"Бой лиги · поимка закрыта":bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules,9))Capture();
+        if(BattleBtn(655,428,282,98,passFight?"Перевал • поимка закрыта":arenaStage>=0?"Бой лиги · поимка закрыта":bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules,9))Capture();
         GUI.enabled=true;
     }
  }
