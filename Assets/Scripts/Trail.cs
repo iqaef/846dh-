@@ -58,6 +58,7 @@ namespace Entermon {
             }
             Persist();return true;
         }
+        if(VisitResident())return true;
         message="Подойдите вплотную к отметке и нажмите «Действие».";return true;
     }
     int Marks=>((data.finds>>1)&1)+((data.finds>>2)&1)+((data.finds>>3)&1);
@@ -146,7 +147,9 @@ namespace Entermon {
             else if(Trail.Has(data.missions,i==6?0:i==10?2:1)&&!Trail.Has(data.finds,i-6))
                 Pin(r,p.x,p.y,big?10:4,Art.C("fc8ac2"));
         }
+        if(World.Outside(data.zone))Pin(r,Resident.x,Resident.y,big?12:5,Art.C("ffdb70"));
         Pin(r,data.x,data.y,big?15:7,Color.white);
+        if(World.Outside(data.zone))Pin(r,Resident.x,Resident.y,big?12:5,Art.C("ffdb70"));
         Pin(r,data.x,data.y,big?8:3,Art.C("ef514d"));
     }
     bool ChartUI(){
@@ -161,9 +164,10 @@ namespace Entermon {
             return chartOpen;
         }
         Panel(new Rect(14,50,932,476));
-        GUI.Label(new Rect(26,60,544,42),World.Region(data.zone,0),title);
-        float h=536f*MapH/MapW;
-        PaintChart(new Rect(32,108+(402-h)/2,536,h),true);
+        GUI.Label(new Rect(26,56,544,34),World.Region(data.zone,0),title);
+        if(World.Outside(data.zone))Text(42,91,525,29,ResidentName+"  •  "+(Night?(Almanac.CanClaim(data.worldSteps,data.lastLantern)?"Ночной дозор · найдите огни":"Дозор завершён"):"Ночной дозор с 18 до 6 часов"));
+        float h=514f*MapH/MapW;
+        PaintChart(new Rect(42,121+(387-h)/2,514,h),true);
         Text(592,67,326,34,"ПОЛЕВОЙ ЖУРНАЛ");
         for(int i=0;i<3;i++){
             string note=Trail.Has(data.paid,i)?"Награда получена":!Trail.Has(data.missions,i)?"Найти • "+World.Region(i+5,0):

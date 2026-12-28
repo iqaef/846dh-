@@ -43,6 +43,30 @@ namespace Entermon {
             }
             if(Rules.Multiplier(Element.Flame,Element.Nature)<=1f||Rules.Multiplier(Element.Flame,Element.Tide)>=1f)throw new BuildFailedException("Element rules failed.");
             if(!Array.Exists(EditorBuildSettings.scenes,s=>s.enabled&&s.path=="Assets/Scenes/Start.unity"))throw new BuildFailedException("Missing start scene.");
+            for(int i=0;i<60;i++){
+                var a=new Creature(i,6);var b=new Creature((i+1)%60,6);
+                var names=new HashSet<string>();
+                for(int m=0;m<4;m++){
+                    if(!names.Add(Tactics.Name(a,m)))throw new BuildFailedException("Duplicate move");
+                    int hit=Tactics.Hit(a,b,m,false,0,Condition.None,0,false);
+                    if(hit<1||Tactics.Hit(a,b,m,false,0,Condition.None,0,true)<hit||Tactics.Hit(a,b,m,true,0,Condition.None,0,false)>hit)throw new BuildFailedException("Damage range");
+                }
+                for(int e=0;e<=10;e++){
+                    a.Energy=e;
+                    for(int roll=0;roll<=10;roll++)if(Tactics.Cost(Tactics.Choose(a,b,roll/10f))>e)throw new BuildFailedException("AI overspent");
+                }
+            }
+            if(Almanac.CanClaim(119,0)||!Almanac.CanClaim(120,0)||Almanac.CanClaim(239,1)||Almanac.CanClaim(240,1)||!Almanac.CanClaim(360,1))
+                throw new BuildFailedException("Incorrect night reward reset");
+            if(Effects.WeatherScale(Element.Tide,1)<=1||Effects.WeatherScale(Element.Flame,1)>=1)throw new BuildFailedException("Rain modifiers");
+            foreach(int z in new[]{0,3,5,6}){
+                var grid=World.Create(z);
+                for(int step=0;step<480;step++){
+                    var pos=Almanac.Position(z,step);
+                    if(!World.Walkable(grid[pos.x,pos.y]))throw new BuildFailedException("Blocked resident "+z+" "+pos.x+" "+pos.y);
+                    if(Almanac.Weather(z,step)!=Almanac.Weather(z,step+480))throw new BuildFailedException("Weather cycle");
+                }
+            }
             CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);CheckMap(3,3,2);CheckMap(4,3,2); for(int z=5;z<=7;z++) CheckMap(z,3,2);
             foreach(var p in World.Routes){
                 CheckTile(p.zone,p.x,p.y,12);

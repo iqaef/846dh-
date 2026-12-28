@@ -2,7 +2,8 @@ using UnityEngine;
 namespace Entermon {
     internal static partial class Visuals {
         // Continuous, world-space landscape. No four-tile checkerboard, and no new textures per frame.
-        internal static Texture2D Landscape(int[,] map,bool snow){
+        internal static Texture2D Landscape(int[,] map,int zone){
+            bool snow=zone==3;
             const int scale=20;int w=map.GetLength(0)*scale,h=map.GetLength(1)*scale;
             var surface=Tex(w,h);var pixels=new Color32[w*h];
             var kinds=new int[map.GetLength(0),map.GetLength(1)];
@@ -12,13 +13,23 @@ namespace Entermon {
             Color grassDark=C(snow?"789da5":"3b6348"),grassMid=C(snow?"b0c9cc":"6c925b"),grassLight=C(snow?"dbe7db":"99b775");
             Color dirtDark=C(snow?"9a9e97":"8f7759"),dirtMid=C(snow?"c5c5b4":"c5a77c"),dirtLight=C(snow?"e6e2d4":"e0c79c");
             Color waterDeep=C("255873"),waterMid=C("357f91"),waterShallow=C("76b6b0"),shore=C("b9d1ad");
+            if(zone==6){
+                grassDark=C("194a41");grassMid=C("447e57");grassLight=C("98bc6d");
+                waterDeep=C("164963");waterMid=C("23848b");waterShallow=C("90ded0");
+            }else if(zone==5){
+                grassMid=C("8aa35c");grassLight=C("c8c878");dirtMid=C("cc9863");
+            }else if(snow){
+                waterMid=C("5589ae");waterShallow=C("bbdeeb");shore=C("e5f7fa");
+            }
+            Color foam=C("dbf9f0"),shade=C("172f39");
             for(int py=0;py<h;py++)for(int px=0;px<w;px++){
                 float x=(px+.5f)/scale,y=(py+.5f)/scale;int tx=px/scale,ty=py/scale;
                 x+=.12f*Mathf.Sin(y*2.7f+x*.6f)+.05f*Mathf.Sin(y*6.2f);
                 y+=.11f*Mathf.Sin(x*2.1f-y*.7f)+.04f*Mathf.Cos(x*7);
-                float dg=100,dd=100,dw=100;
+                float dg=100,dd=100,dw=100,canopy=100;
                 for(int yy=Mathf.Max(0,ty-1);yy<=Mathf.Min(map.GetLength(1)-1,ty+1);yy++)for(int xx=Mathf.Max(0,tx-1);xx<=Mathf.Min(map.GetLength(0)-1,tx+1);xx++){
                     float a=x-xx-.5f,b=y-yy-.5f,d=a*a+b*b;
+                    if(map[xx,yy]==2)canopy=Mathf.Min(canopy,d);
                     switch(kinds[xx,yy]){case 0:dg=Mathf.Min(dg,d);break;case 1:dd=Mathf.Min(dd,d);break;default:dw=Mathf.Min(dw,d);break;}
                 }
                 float broad=SmoothNoise(px/57f,py/57f,19),grain=SmoothNoise(px/6f,py/6f,37);
@@ -38,7 +49,13 @@ namespace Entermon {
                 Color water=Color.Lerp(waterShallow,Color.Lerp(waterMid,waterDeep,depth),depth);
                 float wave=SmoothNoise(px/13f,py/3f,57);if(wave>.78f)water=Color.Lerp(water,waterShallow,.28f);
                 if(sea>.1f&&sea<.85f)water=Color.Lerp(water,shore,.42f);
+                // Narrow wet margins, broken foam and dappled light along the tree line.
+                float edge=dw-Mathf.Min(dd,dg);
+                if(edge>0&&edge<.27f)grass=Color.Lerp(grass,shore,.46f*(1-edge/.27f));
+                if(edge<0&&edge>-.18f&&grain>.47f)water=Color.Lerp(water,foam,.48f);
+                if(path>.78f&&grain>.72f)dirt=Color.Lerp(dirt,dirtLight,.28f);
                 Color c=Color.Lerp(Color.Lerp(grass,dirt,path),water,sea);
+                if(canopy<1.6f)c=Color.Lerp(c,shade,(1-canopy/1.6f)*(.18f+.22f*grain));
                 pixels[(h-1-py)*w+px]=(Color32)c;
             }
             surface.SetPixels32(pixels);surface.Apply(false,true);return surface;
