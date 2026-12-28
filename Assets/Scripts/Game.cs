@@ -18,7 +18,7 @@ public sealed partial class Game : MonoBehaviour {
  paving=new Texture2D[2,4];terrainEdges=new Texture2D[2,4,3,4];for(int s=0;s<2;s++)for(int v=0;v<4;v++){paving[s,v]=Visuals.Paving(v,s==1);for(int d=0;d<4;d++)for(int k=1;k<3;k++)terrainEdges[s,d,k,v]=Visuals.TerrainEdge(d,k,v,s==1);}
  bridgeDeck=Visuals.BridgeDeck();carpets=new[]{Visuals.Carpet(false),Visuals.Carpet(true)};for(int s=0;s<2;s++)foreach(int k in new[]{World.Lamp,World.Fence,World.Garden,World.Bookshelf,World.Column})sceneProps[s,k]=Visuals.SceneProp(k,s==1);
  map=World.Create(0);
- try{if(PlayerPrefs.HasKey("entermon.save.1")){var s=JsonUtility.FromJson<Save>(PlayerPrefs.GetString("entermon.save.1"));if(s!=null&&s.team!=null&&s.team.Count>0&&s.team.TrueForAll(c=>c!=null&&c.SpeciesId>=0&&c.SpeciesId<Rules.Dex.Length)){data=s;if(data.reserve==null)data.reserve=new List<Creature>();data.reserve.RemoveAll(a=>a==null||a.SpeciesId<0||a.SpeciesId>=Rules.Dex.Length);data.zone=Mathf.Clamp(data.zone,0,10);map=World.Create(data.zone);Trail.Restore(map,ref data.x,ref data.y);region=World.Region(data.zone,data.x);foreach(var a in data.reserve){Record(a,true);}foreach(var a in data.team){Record(a,true);}active=Mathf.Clamp(data.activeIndex,0,data.team.Count-1);if(data.team[active].HP<=0){active=data.team.FindIndex(a=>a.HP>0);if(active<0){foreach(var a in data.team)a.Heal();active=0;}}mode=Mode.Explore;message="С возвращением! "+region ;}}}catch(Exception){ }
+ LoadJourney();
  audioSystem.SetMuted(data.muted);EnsureLandscape();UpdateWeather();
  }
  int MapW=>map.GetLength(0);
@@ -29,12 +29,12 @@ public sealed partial class Game : MonoBehaviour {
     for(int i=0;i<landscapes.Length;i++)if(i!=data.zone&&landscapes[i]!=null){Destroy(landscapes[i]);landscapes[i]=null;}
     if((World.Outside(data.zone))&&landscapes[data.zone]==null)landscapes[data.zone]=Visuals.Landscape(map,data.zone);}
  void UpdateWeather(){weather=Almanac.Weather(data.zone,data.worldSteps);}
- void Persist(){data.activeIndex=active;PlayerPrefs.SetString("entermon.save.1",JsonUtility.ToJson(data));PlayerPrefs.Save();}
+
  void OnApplicationPause(bool paused){if(paused&&data.team.Count>0&&mode!=Mode.Battle)Persist();}
  Creature Ally=>data.team[active];
  void Move(int x,int y){if(mode!=Mode.Explore)return;int nx=data.x+x,ny=data.y+y;if(nx<1||nx>=MapW-1||ny<1||ny>=MapH-1)return;int k=map[nx,ny];if(!World.Walkable(k))return;facing=y>0?0:y<0?1:x<0?2:3;previous=new Vector2(data.x,data.y);moveAt=Time.unscaledTime;data.x=nx;data.y=ny;region=World.Region(data.zone,nx);steps++;data.worldSteps++;UpdateWeather();Harvest();audioSystem.Play(0);if((k==4||k==13)&&steps>2&&UnityEngine.Random.value<.18f){BeginBattle(World.Encounter(data.zone,nx,Night),false);}else if(steps%5==0)Persist();}
  void StartWith(int i){winUntil=Time.unscaledTime+1;data.team.Add(new Creature(i,3));Record(Ally,true);mode=Mode.Explore;message="Исследуйте высокую траву. Медпункт восстанавливает отряд.";Persist();OpenJourney(2);}
- void Travel(int zone,int x,int y){transitionAt=Time.unscaledTime;data.zone=zone;cameraInitialized=false;UpdateWeather();data.x=x;data.y=y;map=World.Create(zone);EnsureLandscape();region=World.Region(zone,x);previous=new Vector2(x,y);moveAt=-10;dx=dy=steps=0;mode=Mode.Explore;message="Локация: "+region;Persist();}
+ void Travel(int zone,int x,int y){CancelWalk();transitionAt=Time.unscaledTime;data.zone=zone;cameraInitialized=false;UpdateWeather();data.x=x;data.y=y;map=World.Create(zone);EnsureLandscape();region=World.Region(zone,x);previous=new Vector2(x,y);moveAt=-10;dx=dy=steps=0;mode=Mode.Explore;message="Локация: "+region;Persist();}
  bool Near(int x,int y)=>Mathf.Abs(data.x-x)+Mathf.Abs(data.y-y)<=1;
  void BeginBattle(Creature target,bool boss){hitTime=-10;enemyWard=false;braceUntil=drinkUntil=0;enemy=target;bossBattle=boss;creatureAnimation.Retain(Ally.SpeciesId,target.SpeciesId);creatureAnimation.Prepare(Ally.SpeciesId);creatureAnimation.Prepare(target.SpeciesId);displayAllyHP=Ally.HP;displayEnemyHP=target.HP;displayAllyID=Ally.SpeciesId;displayEnemyID=target.SpeciesId;bossChapter=boss?(data.zone==4?2:1):0;allyCondition=enemyCondition=Condition.None;allyTurns=enemyTurns=0;audioSystem.SetBattle(true);chooseSwitch=false;pendingReply=pendingWin=pendingKnockout=false;inputReady=0;animAt=-10;dx=dy=steps=0;guard=false;mode=Mode.Battle;Record(enemy,false);message=boss?"Страж осколка преграждает путь!":(enemy.Rare?"Редкая окраска! ":"Дикое существо: ")+enemy.DisplayName;}
  void HealTeam(){foreach(var creature in data.team)creature.Heal();foreach(var creature in data.reserve)creature.Heal();message="Отряд восстановлен.";Persist();}
@@ -71,9 +71,9 @@ public sealed partial class Game : MonoBehaviour {
  Vector2 HeroRenderPosition(){float p=Mathf.Clamp01((Time.unscaledTime-moveAt)/(Mounted?.095f:.13f));return Vector2.Lerp(previous,new Vector2(data.x,data.y),Mathf.SmoothStep(0,1,p));}
  void UpdateCamera(){Vector2 pos=HeroRenderPosition();Vector2 goal=new Vector2(Mathf.Clamp(pos.x-9,0,MapW-19),Mathf.Clamp(pos.y-6,0,MapH-12));if(!cameraInitialized||cameraZone!=data.zone||(cameraOrigin-goal).sqrMagnitude>9){cameraOrigin=goal;cameraVelocity=Vector2.zero;cameraZone=data.zone;cameraInitialized=true;}else cameraOrigin=Vector2.SmoothDamp(cameraOrigin,goal,ref cameraVelocity,.13f,25f,Time.unscaledDeltaTime);cameraOrigin.x=Mathf.Clamp(cameraOrigin.x,0,MapW-19);cameraOrigin.y=Mathf.Clamp(cameraOrigin.y,0,MapH-12);float clock=data.worldSteps%240/240f;float targetShade=Mathf.Abs(Mathf.Cos(clock*2*Mathf.PI));dayShade=Mathf.MoveTowards(dayShade,targetShade,Time.unscaledDeltaTime*2);nightBlend=Mathf.MoveTowards(nightBlend,Night?1:0,Time.unscaledDeltaTime*1.6f);}
  void Update(){if(chartOpen){dx=dy=0;return;}if(home||conversation)return;if(mode==Mode.Pair){PairTick();return;}if(mode==Mode.Explore)UpdateCamera();if(Celebrating){dx=dy=0;return;}if(mode==Mode.Explore&&Time.unscaledTime-transitionAt<.6f){dx=dy=0;return;}if(mode==Mode.Battle){if(displayAllyID!=Ally.SpeciesId){displayAllyHP=Ally.HP;displayAllyID=Ally.SpeciesId;}if(displayEnemyID!=enemy.SpeciesId){displayEnemyHP=enemy.HP;displayEnemyID=enemy.SpeciesId;}displayAllyHP=Mathf.MoveTowards(displayAllyHP,Ally.HP,Time.unscaledDeltaTime*90);displayEnemyHP=Mathf.MoveTowards(displayEnemyHP,enemy.HP,Time.unscaledDeltaTime*90);}if(mode==Mode.Battle&&Time.unscaledTime>=replyAt){if(pendingKnockout){pendingKnockout=false;CheckAlly();}
- else if(pendingWin){pendingWin=false;Finish(true);}else if(pendingReply){pendingReply=false;EnemyTurn();}}if(mode!=Mode.Explore){dx=dy=0;return;}if(Time.unscaledTime>=nextMove&&(dx!=0||dy!=0)){Move(dx,dy);nextMove=Time.unscaledTime+(Mounted?.105f:.15f);} }
- void OnApplicationFocus(bool focus){if(!focus){dx=dy=0;}}
- void Direction(Rect r,string s,int x,int y){GUI.Box(r,s,button);if(Time.unscaledTime-transitionAt<.6f)return;var e=Event.current;if((e.type==EventType.MouseDown||e.type==EventType.MouseDrag)&&r.Contains(e.mousePosition)){if(dx==0&&dy==0)holdStart=Time.unscaledTime;dx=x;dy=y;Move(x,y);nextMove=Time.unscaledTime+.15f;e.Use();}}
+ else if(pendingWin){pendingWin=false;Finish(true);}else if(pendingReply){pendingReply=false;EnemyTurn();}}if(mode!=Mode.Explore){dx=dy=0;return;}if(walking){WalkStep();return;}if(Time.unscaledTime>=nextMove&&(dx!=0||dy!=0)){Move(dx,dy);nextMove=Time.unscaledTime+(Mounted?.105f:.15f);} }
+ void OnApplicationFocus(bool focus){if(!focus){CancelWalk();dx=dy=0;}}
+ void Direction(Rect r,string s,int x,int y){GUI.Box(r,s,button);if(Time.unscaledTime-transitionAt<.6f)return;var e=Event.current;if((e.type==EventType.MouseDown||e.type==EventType.MouseDrag)&&r.Contains(e.mousePosition)){CancelWalk();if(dx==0&&dy==0)holdStart=Time.unscaledTime;dx=x;dy=y;Move(x,y);nextMove=Time.unscaledTime+.15f;e.Use();}}
  void Styles(){if(title!=null)return;title=new GUIStyle(GUI.skin.label){fontSize=26,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter,wordWrap=true};title.normal.textColor=Art.C("f4e8cc");label=new GUIStyle(GUI.skin.label){fontSize=17,wordWrap=true};label.normal.textColor=Art.C("e5eee2");
  panelStyle=new GUIStyle(GUI.skin.box){border=new RectOffset(12,12,12,12),padding=new RectOffset(0,0,0,0)};panelStyle.normal.background=panelTexture;
  cardStyle=new GUIStyle(panelStyle);
@@ -106,7 +106,7 @@ public sealed partial class Game : MonoBehaviour {
           }
           for(int ripple=0;ripple<2;ripple++){float q=Mathf.Repeat(Time.unscaledTime*.45f+wx*.19f+wy*.29f+ripple*.5f,1f);float width=5+q*18;Fill(new Rect(x*38+19-width/2,y*38+12+ripple*13,width,1),new Color(.7f,.93f,.89f,Mathf.Sin(q*Mathf.PI)*.45f));}}
    }
-   bool heroDrawn=false;
+   Footpath(ox,oy);bool heroDrawn=false;
    int minX=Mathf.Max(0,Mathf.FloorToInt(ox)-1),maxX=Mathf.Min(MapW-1,Mathf.CeilToInt(ox+19));int minY=Mathf.Max(0,Mathf.FloorToInt(oy)-1),maxY=Mathf.Min(MapH-1,Mathf.CeilToInt(oy+12));
    for(int wy=minY;wy<=maxY;wy++)for(int wx=minX;wx<=maxX;wx++){int k=map[wx,wy];if(k==2||k==5||k==6||k==8||k==11||k==12||k==14||k==World.House||k==World.Column){float px=(wx-ox)*38+19,py=(wy-oy)*38+31;bool sun=outdoor&&!Night&&weather==0;
         float shadowLength=sun?28+dayShade*48:22;
@@ -248,13 +248,13 @@ public sealed partial class Game : MonoBehaviour {
  GUI.matrix=normalMatrix*Matrix4x4.TRS(new Vector3(-20*zoom,-50*zoom-pan,0),Quaternion.identity,new Vector3(zoom,zoom,1));
  DrawMap(ox,oy,pos,frame);Atmosphere();if((World.Outside(data.zone))&&nightBlend>.01f){Fill(new Rect(20,50,722,456),new Color(.06f,.12f,.29f,.42f*nightBlend));DrawNightLights(ox,oy);}if(weather>0&&(World.Outside(data.zone)))DrawWeather();
  LivingLight();GUI.matrix=normalMatrix;if(conversation){if(promptAct>=0)ChoicePanel();else Dialogue();return;}if(ChartUI())return;RoamHud();
- bool transitioning=Time.unscaledTime-transitionAt<.6f;GUI.enabled=!transitioning;Color controls=GUI.color;
+ bool transitioning=Time.unscaledTime-transitionAt<.6f;GUI.enabled=!transitioning;LocalActivity();Color controls=GUI.color;
  if(pos.x-ox>13&&pos.y-oy>7)GUI.color=new Color(1,1,1,.36f);
  if(BattleBtn(773,364,171,66,"Действие",1)){
- bool speaking=((data.zone==0||data.zone==3)&&Near(9,6))||(data.zone==2&&Near(8,3));
+ CancelWalk();bool speaking=((data.zone==0||data.zone==3)&&Near(9,6))||(data.zone==2&&Near(8,3));
  Interact();
  if(speaking&&mode==Mode.Explore){conversation=true;dx=dy=0;}
- }if(Btn(724,439,104,55,"Отряд"))mode=Mode.Dex;if(Btn(834,439,110,55,"Журнал"))mode=Mode.Journal;GUI.color=controls;Ribbon(new Rect(12,501,932,35));ScriptLine(new Rect(24,503,906,31),message,17,"fff1cb");GUI.enabled=true;float fade=1-Mathf.Clamp01((Time.unscaledTime-transitionAt)/.6f);if(fade>0){Fill(new Rect(0,0,960,540),new Color(.04f,.08f,.13f,fade));GUI.Label(new Rect(30,245,900,50),region,title);}return;}
+ }if(Btn(724,439,104,55,"Отряд")){CancelWalk();mode=Mode.Dex;}if(Btn(834,439,110,55,"Журнал")){CancelWalk();mode=Mode.Journal;}GUI.color=controls;Ribbon(new Rect(12,501,932,35));ScriptLine(new Rect(24,503,906,31),message,17,"fff1cb");GUI.enabled=true;float fade=1-Mathf.Clamp01((Time.unscaledTime-transitionAt)/.6f);if(fade>0){Fill(new Rect(0,0,960,540),new Color(.04f,.08f,.13f,fade));GUI.Label(new Rect(30,245,900,50),region,title);}return;}
  if(mode==Mode.Shop){GUI.DrawTexture(new Rect(83,74,63,63),icons[0]);GUI.DrawTexture(new Rect(728,54,130,130),grove[13]??arenas[0]);GUI.Label(new Rect(30,75,900,50),"Лавка исследователя",title);Text(65,145,830,70,"Капсулы: "+data.capsules+" · Монеты: "+data.coins+"\nОдна капсула — 5 монет.");if(Btn(470,230,380,70,"Лекарство · 12 монет")){if(data.coins>=12){data.coins-=12;data.tonics++;message="Лекарство куплено.";Persist();}else message="Недостаточно монет.";}if(Btn(65,230,380,70,"Купить капсулу")){if(data.coins>=5){data.coins-=5;data.capsules++;message="Капсула куплена.";Persist();}else message="Недостаточно монет.";}Text(65,330,830,50,message);if(Btn(65,430,200,60,"Назад"))mode=Mode.Explore;return;}
  if(mode==Mode.LeaguePage){LeaguePage();return;}
  if(mode==Mode.Adventure){JourneyPage();return;}

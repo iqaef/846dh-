@@ -34,6 +34,9 @@ namespace Entermon {
         }
         [MenuItem("Entermon/Validate core")]
         public static void Validate() {
+            #if UNITY_EDITOR
+            if(!Game.CheckJourneySave())throw new BuildFailedException("Journey save round trip");
+#endif
             if(Journey.Storm(171)||!Journey.Storm(172)||!Journey.Storm(207)||Journey.Storm(208)||!Journey.Storm(412))
                 throw new BuildFailedException("Storm window");
             for(int side=1;side<=2;side++)for(int bond=0;bond<=2;bond++){
@@ -208,6 +211,15 @@ namespace Entermon {
             var directions=new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right};
             queue.Enqueue(new Vector2Int(x,y));seen[x,y]=true;
             while(queue.Count>0){var p=queue.Dequeue();foreach(var d in directions){var n=p+d;if(n.x<0||n.y<0||n.x>=map.GetLength(0)||n.y>=map.GetLength(1)||seen[n.x,n.y]||!World.Walkable(map[n.x,n.y]))continue;seen[n.x,n.y]=true;queue.Enqueue(n);}}
+            var route=Wayfinding.Find(map,new Vector2Int(x,y),cache);
+            var cursor=new Vector2Int(x,y);
+            if(route==null)throw new BuildFailedException("Missing route to cache");
+            foreach(var step in route){
+                if(!World.Walkable(map[step.x,step.y])||Mathf.Abs(cursor.x-step.x)+Mathf.Abs(cursor.y-step.y)!=1)
+                    throw new BuildFailedException("Invalid route step");
+                cursor=step;
+            }
+            if(cursor!=cache)throw new BuildFailedException("Route missed cache");
             if(!seen[cache.x,cache.y])throw new BuildFailedException("Unreachable cache");
             for(int j=1;j<map.GetLength(1)-1;j++)for(int i=1;i<map.GetLength(0)-1;i++){
                 int k=map[i,j];if(World.Walkable(k)&&!seen[i,j])throw new BuildFailedException("Isolated walkable tile in zone "+zone+" at "+i+","+j);

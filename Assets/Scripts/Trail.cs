@@ -162,7 +162,7 @@ namespace Entermon {
             Pin(r,site.x,site.y,big?8:4,Art.C(mineralColors[m]));
         }
         if(World.Outside(data.zone))Pin(r,Resident.x,Resident.y,big?12:5,Art.C("ffdb70"));
-        Pin(r,data.x,data.y,big?15:7,Color.white);
+        RoutePins(r,big);Pin(r,data.x,data.y,big?15:7,Color.white);
         Pin(r,data.x,data.y,big?8:3,Art.C("ef514d"));
     }
     bool ChartUI(){
@@ -173,14 +173,14 @@ namespace Entermon {
             foreach(var gate in World.Routes)if(gate.zone==data.zone&&Near(gate.x,gate.y)){
                 Panel(new Rect(304,450,387,43));Text(320,457,360,31,"Действие  ›  "+World.Region(gate.to,0));break;
             }
-            if(GUI.Button(small,GUIContent.none,GUIStyle.none)){chartOpen=true;dx=dy=0;}
+            if(GUI.Button(small,GUIContent.none,GUIStyle.none)){CancelWalk();chartOpen=true;dx=dy=0;}
             return chartOpen;
         }
         Panel(new Rect(14,50,932,476));
-        GUI.Label(new Rect(26,56,544,34),World.Region(data.zone,0),title);
         if(World.Outside(data.zone))Text(42,91,525,29,ResidentName+"  •  "+(Night?(Almanac.CanClaim(data.worldSteps,data.lastLantern)?"Ночной дозор · найдите огни":"Дозор завершён"):"Ночной дозор с 18 до 6 часов"));
-        float h=514f*MapH/MapW;
-        PaintChart(new Rect(42,121+(387-h)/2,514,h),true);
+        float unit=Mathf.Min(514f/MapW,382f/MapH);
+        Rect area=new Rect(299-unit*MapW/2,315-unit*MapH/2,unit*MapW,unit*MapH);
+        PaintChart(area,true);ChartTravel(area);
         if(data.zone>=8){
             int a=data.zone-8;
             Text(592,67,326,135,Story.Objective(data.zone));
@@ -204,7 +204,7 @@ namespace Entermon {
             Fill(new Rect(left,433,10,10),Art.C(mineralColors[i]));
             Text(left+14,424,96,26,Workshop.Materials[i]);
         }
-        if(Btn(590,456,322,50,"Вернуться на тропу")||(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape))chartOpen=false;
+        if(Btn(746,454,166,52,"Закрыть")||(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape)){CancelWalk();chartOpen=false;}
         return true;
     }
  }

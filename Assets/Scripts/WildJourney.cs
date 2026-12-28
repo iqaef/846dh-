@@ -66,7 +66,7 @@ namespace Entermon {
         Text(64,177,422,56,found?"Тайник уже открыт":("След ведёт "+(p.x>=data.x?"на восток ":"на запад ")+Mathf.Abs(p.x-data.x)+", "+(p.y>=data.y?"на юг ":"на север ")+Mathf.Abs(p.y-data.y)));
         if(Btn(64,238,394,55,found?"Войти в потайный грот":"Раскопать тайник")){
             if(!Near(p.x,p.y))notice="Подойдите к отметке "+p.x+", "+p.y+".";
-            else if(!found){J.caches|=bit;data.coins+=22;SaveNote("Внутри 22 монеты и лестница под камнем.");}
+            else if(!found)Uncover(bit);
             else{cavePos=1;notice="Доберитесь до сундука. Чёрные камни непроходимы.";}
         }
         if(found)Text(64,302,395,42,"Вход: "+p.x+", "+p.y);else Text(64,302,395,42,"Координаты: "+p.x+", "+p.y);
