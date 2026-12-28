@@ -37,7 +37,7 @@ namespace Entermon {
             Application.targetFrameRate=detail<2?30:60;
         }
         void LoadGallery(){
-            grove=Expedition.Sheet("Grove",4,4,128);
+            LoadScenicArt();grove=Expedition.Sheet("Grove",4,4,128);
             items=Expedition.Sheet("Interior",4,4,128);
             arenas=Expedition.Sheet("Arenas",3,3,384);
             for(int i=0;i<9;i++)if(!arenas[i])arenas[i]=PaintedArt.Arena(i%5);
@@ -77,11 +77,11 @@ namespace Entermon {
             }
         }
         void Home(){
-            GUI.DrawTexture(new Rect(0,0,960,540),arenas[Night?3:0],ScaleMode.ScaleAndCrop);
+            SkyStage(new Rect(-14+(detail>0?10*Mathf.Sin(Time.unscaledTime*.24f):0),-8,988,556));
             Fill(new Rect(0,0,960,540),new Color(.02f,.06f,.15f,.34f));
-            Panel(new Rect(48,64,410,414));
-            GUI.Label(new Rect(60,102,386,54),"E N T E R M O N",title);
-            GUI.Label(new Rect(60,153,386,40),"ОСКОЛКИ МИРА",title);
+            Ribbon(new Rect(48,64,410,414));
+            ScriptLine(new Rect(60,91,386,66),"ENTERMON",48,"ffe6ab",true,true);
+            ScriptLine(new Rect(60,154,386,36),"О С К О Л К И   М И Р А",17,"a0dbca",true,true);
             if(settings){
                 for(int i=0;i<4;i++){
                     if(Btn(78+i%2*178,216+i/2*68,170,60,(i==detail?"• ":"")+profiles[i])){
@@ -99,27 +99,27 @@ namespace Entermon {
             if(Btn(78,362,348,60,"Графика · "+profiles[detail]))settings=true;
             int id=saved?Ally.SpeciesId:0;
             DrawGlow(new Rect(480,63,406,406),new Color(.74f,.99f,1,.34f));
-            GUI.DrawTexture(new Rect(520,115+5*Mathf.Sin(Time.unscaledTime*2),320,320),
+            GUI.DrawTexture(new Rect(520,98+5*Mathf.Sin(Time.unscaledTime*2),320,320),
                 creatureAnimation.Frame(id,CreatureAnimation.Motion.Idle,CreatureAnimation.Loop(CreatureAnimation.Motion.Idle,Time.unscaledTime,id),saved&&Ally.Rare));
             if(saved){
-                Panel(new Rect(503,424,360,68));
+                Ribbon(new Rect(503,430,360,68));
                 Portrait(Ally,new Rect(516,435,46,46));
-                Text(580,432,267,49,Ally.DisplayName+"  ·  Побед "+data.wins);
+                ScriptLine(new Rect(580,436,267,52),Ally.DisplayName+"  ·  Побед "+data.wins,17,"fff0d6",true);
             }
         }
         void BattleBackdrop(){
             float time=Time.unscaledTime;
-            GUI.BeginGroup(new Rect(25,65,910,300));
+            GUI.BeginGroup(new Rect(0,0,960,365));
             float drift=detail>0?8*Mathf.Sin(time*.32f):0;
-            GUI.DrawTexture(new Rect(-14+drift,-125,938,558),arenas[ArenaIndex()]);
+            SkyStage(new Rect(-14+drift,-92,988,556));
             if(detail>0){
                 for(int i=0;i<detail*5;i++){
-                    float x=Mathf.Repeat(i*193+time*15,910);
-                    float y=Mathf.Repeat(i*71-time*8,300);
+                    float x=Mathf.Repeat(i*193+time*15,960);
+                    float y=Mathf.Repeat(i*71-time*8,365);
                     DrawGlow(new Rect(x,y,15,15),new Color(1,.86f,.55f,.5f));
                 }
                 if(World.Outside(data.zone))
-                    for(int i=0;i<6;i++)GUI.DrawTexture(new Rect((i<3?-40:720)+i%3*74-drift*2,239+12*(i%3),115,115),grove[data.zone==3?8:i]??shortShadow);
+                    for(int i=0;i<6;i++)GUI.DrawTexture(new Rect((i<3?-75:884)+i%3*31-drift*2,303+12*(i%3),106,106),grove[data.zone==3?8:i]??shortShadow);
             }
             GUI.EndGroup();
         }
@@ -127,7 +127,7 @@ namespace Entermon {
             if(detail==0)return;
             GUI.BeginGroup(new Rect(20,50,722,456));
             float t=Time.unscaledTime;
-            bool outside=World.Outside(data.zone);
+            bool outside=World.Outside(data.zone);Wings(t);
             if(outside&&data.worldSteps%240<26)
                 for(int i=0;i<3;i++)DrawGlow(new Rect(Mathf.Repeat(t*14+i*420,1300)-560,100+i*95,670,160),new Color(.84f,.94f,1,.19f));
             for(int i=0;i<detail*7;i++){

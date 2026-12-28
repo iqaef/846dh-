@@ -88,13 +88,13 @@ namespace Entermon {
     }
     void ArenaWeather(){
         if(detail==0||!World.Outside(data.zone))return;
-        GUI.BeginGroup(new Rect(25,65,910,300));
-        if(Night)Fill(new Rect(0,0,910,300),new Color(.03f,.06f,.23f,.22f));
+        GUI.BeginGroup(new Rect(0,0,960,365));
+        if(Night)Fill(new Rect(0,0,960,365),new Color(.03f,.06f,.23f,.22f));
         if(weather!=0){
             bool snow=weather==2;
             for(int i=0;i<detail*15;i++){
                 float t=Time.unscaledTime;
-                float x=Mathf.Repeat(i*113+t*(snow?12:65),910),y=Mathf.Repeat(i*73+t*(snow?37:267),300);
+                float x=Mathf.Repeat(i*113+t*(snow?12:65),960),y=Mathf.Repeat(i*73+t*(snow?37:267),365);
                 GUI.DrawTexture(new Rect(x,y,snow?7:9,snow?7:16),weatherSprites[snow?1:0]);
             }
         }

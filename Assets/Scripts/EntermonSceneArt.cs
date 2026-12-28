@@ -1,10 +1,23 @@
 using UnityEngine;
 namespace Entermon {
     internal static partial class Visuals {
+        // Mirror samples at the boundaries so the meadow has no abrupt tile seams.
+        static int Fold(int p,int length){
+            int t=p%(length*2);return t<length?t:length*2-1-t;
+        }
         // Continuous, world-space landscape. No four-tile checkerboard, and no new textures per frame.
         internal static Texture2D Landscape(int[,] map,int zone){
             bool snow=zone==3;
             const int scale=20;int w=map.GetLength(0)*scale,h=map.GetLength(1)*scale;
+            Color32[] brush=null;int bw=0,bh=0;
+            var source=Resources.Load<TextAsset>("Expedition/Meadow");
+            if(source){
+                var sheet=new Texture2D(2,2,TextureFormat.RGBA32,false,true);
+                if(sheet.LoadImage(source.bytes)){
+                    bw=sheet.width;bh=sheet.height;brush=sheet.GetPixels32();
+                }
+                UnityEngine.Object.Destroy(sheet);Resources.UnloadAsset(source);
+            }
             var surface=Tex(w,h);var pixels=new Color32[w*h];
             var kinds=new int[map.GetLength(0),map.GetLength(1)];
             for(int y=0;y<map.GetLength(1);y++)for(int x=0;x<map.GetLength(0);x++){
@@ -48,8 +61,23 @@ namespace Entermon {
                     else if(u==1||v==1)dirt=Color.Lerp(dirt,dirtLight,.55f);
                 }else if(path>.9f&&Hash(px/2,py,91)%79==0)dirt=Color.Lerp(dirt,dirtDark,.45f);
                 if(path<.1f&&Hash(px/2,py/2,44)%37==0)grass=Color.Lerp(grass,grassDark,.36f);
+                if(brush!=null){
+                    int u=Fold(px*3,bw*84/100),v=Fold(py*3,bh*28/100);
+                    Color leaf=brush[(bh-1-v)*bw+u];
+                    float l=leaf.grayscale;
+                    Color meadow=Ramp(grassDark,grassMid,grassLight,Mathf.Clamp01((l-.23f)*1.6f));
+                    grass=Color.Lerp(grass,snow?meadow:Color.Lerp(meadow,leaf,zone==0?.72f:.34f),.86f);
+                    int sx=Fold(px*3,bw*54/100)+bw/9,sy=Fold(py*3,bh*22/100)+bh/3;
+                    Color stone=brush[(bh-1-sy)*bw+sx];
+                    float plaza=Mathf.Clamp01(Mathf.Min(Mathf.Min(x-1,14-x),Mathf.Min(y-3,8-y)));
+                    dirt=Color.Lerp(dirt,stone,snow?.24f:.31f+.64f*plaza);
+                }
                 float depth=Mathf.Clamp01((Mathf.Min(dd,dg)-dw)*.75f);
                 Color water=Color.Lerp(waterShallow,Color.Lerp(waterMid,waterDeep,depth),depth);
+                if(brush!=null){
+                    int waveX=bw-1-Fold(px*2,bw/60),waveY=Fold(py*2,bh-1);
+                    water=Color.Lerp(water,brush[(bh-1-waveY)*bw+waveX],snow?.18f:.46f);
+                }
                 float wave=SmoothNoise(px/13f,py/3f,57);if(wave>.78f)water=Color.Lerp(water,waterShallow,.28f);
                 if(sea>.1f&&sea<.85f)water=Color.Lerp(water,shore,.42f);
                 // Narrow wet margins, broken foam and dappled light along the tree line.
@@ -113,15 +141,18 @@ namespace Entermon {
         // Quiet framing with a thin metal edge and an inset enamel surface.
         internal static Texture2D ScenePanel(Color tint,bool pressed=false){
             var t=Tex(64,64);R(t,0,0,64,64,Color.clear);
-            Color ink=C("142733"),rim=C("9eaa98"),accent=C("e4d6ad"),baseColor=C("203746");
+            Color ink=C("091f26"),rim=C("b18b52"),accent=C("ffdb91"),baseColor=C("102c33");
             for(int y=0;y<64;y++)for(int x=0;x<64;x++){
                 int dx=Mathf.Min(x,63-x),dy=Mathf.Min(y,63-y),d=Mathf.Min(dx,dy);
-                if(dx+dy<6)continue;
+                if(dx+dy<8)continue;
                 Color c=d==0?ink:d==1?rim:d==2?Color.Lerp(ink,rim,.35f):Color.Lerp(tint,baseColor,(pressed ? .36f : .13f)+y/220f);
-                if(d==3&&y<8)c=Color.Lerp(c,accent,.2f);
+                if(dx+dy==9)c=accent;
+                if(d>2&&d<6&&y<8)c=Color.Lerp(c,ink,pressed?.12f:.48f);
+                if(d==3&&y>55)c=Color.Lerp(c,accent,pressed?.08f:.34f);
+                if(d>5)c=Color.Lerp(c,ink,.07f*(1+Mathf.Sin(y*.32f)));
                 P(t,x,y,c);
             }
-            for(int j=0;j<4;j++){int x=j%2==0?6:57,y=j<2?6:57;P(t,x,y,accent);P(t,x+(j%2==0?1:-1),y,rim);P(t,x,y+(j<2?1:-1),rim);}
+            for(int j=0;j<4;j++){int x=j%2==0?6:57,y=j<2?6:57;R(t,x-2,y,5,1,rim);R(t,x,y-2,1,5,rim);P(t,x,y,accent);}
             R(t,13,4,38,1,Color.Lerp(tint,accent,.22f));return Done(t);
         }
 

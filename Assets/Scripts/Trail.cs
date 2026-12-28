@@ -167,11 +167,11 @@ namespace Entermon {
     }
     bool ChartUI(){
         if(!chartOpen){
-            float corner=data.x-cameraOrigin.x>14&&data.y-cameraOrigin.y<3?30:599;
-            Rect small=new Rect(corner,59,133,89);
-            Fill(small,Art.C("152736"));PaintChart(new Rect(corner+4,63,125,81),false);
+            float corner=data.x-cameraOrigin.x>14&&data.y-cameraOrigin.y<3?510:815;
+            Rect small=new Rect(corner,10,133,89);
+            Fill(small,Art.C("152736"));PaintChart(new Rect(corner+4,14,125,81),false);
             foreach(var gate in World.Routes)if(gate.zone==data.zone&&Near(gate.x,gate.y)){
-                Panel(new Rect(209,451,343,43));Text(225,458,320,31,"Действие  ›  "+World.Region(gate.to,0));break;
+                Panel(new Rect(304,450,387,43));Text(320,457,360,31,"Действие  ›  "+World.Region(gate.to,0));break;
             }
             if(GUI.Button(small,GUIContent.none,GUIStyle.none)){chartOpen=true;dx=dy=0;}
             return chartOpen;
