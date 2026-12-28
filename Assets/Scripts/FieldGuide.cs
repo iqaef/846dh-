@@ -81,7 +81,7 @@ namespace Entermon {
     }
     void Preview(){
         float t=Time.unscaledTime-previewStart;
-        int f=Mathf.Min(5,Mathf.FloorToInt(Mathf.Repeat(t,1.3f)*6));
+        int f=CreatureAnimation.PreviewFrame((Motion)preview,t,selectedEntry);
         var m=(Motion)preview;
         GUI.DrawTexture(new Rect(63,92,308,308),creatureAnimation.Frame(selectedEntry,m,f,rarePreview),ScaleMode.ScaleToFit);
         Emote(m,new Rect(63,92,308,308),selectedEntry);
@@ -129,19 +129,19 @@ namespace Entermon {
     Texture2D CombatFrame(Creature c,bool ally,bool attacking,bool hit,float phase){
         float t=Time.unscaledTime;
         Motion m=(ally?allyCondition:enemyCondition)==Condition.Stun?Motion.Stun:Motion.Idle;
-        int f=Mathf.FloorToInt(t*7+(ally?0:3))%6;
-        if(attacking){m=lastSkill?Motion.Skill:Motion.Attack;f=(int)(phase*6);}
-        else if(ally&&braceUntil>t){m=Motion.Guard;f=Mathf.Min(5,(int)((t+.43f-braceUntil)*14));}
-        else if(hit){m=c.HP<=0?Motion.Defeat:Motion.Hurt;f=(int)((phase-.45f)*6/.55f);}
-        if(!ally&&pendingWin&&phase>=1){m=Motion.Defeat;f=5;}
-        if(ally&&pendingWin&&phase>=1){m=Motion.Victory;f=Mathf.FloorToInt((t-animAt-.36f)*12);}
+        int f=CreatureAnimation.Loop(m,t,c.SpeciesId);
+        if(attacking){m=lastSkill?Motion.Skill:Motion.Attack;f=CreatureAnimation.Sample(phase);}
+        else if(ally&&braceUntil>t){m=Motion.Guard;f=CreatureAnimation.Sample((t+.43f-braceUntil)/.43f);}
+        else if(hit){m=c.HP<=0?Motion.Defeat:Motion.Hurt;f=CreatureAnimation.Sample((phase-.45f)/.55f);}
+        if(!ally&&pendingWin&&phase>=1){m=Motion.Defeat;f=CreatureAnimation.Frames-1;}
+        if(ally&&pendingWin&&phase>=1){m=Motion.Victory;f=CreatureAnimation.Sample((t-animAt-.36f)*2);}
         return creatureAnimation.Frame(c.SpeciesId,m,f,c.Rare);
     }
     Texture2D Companion(){
         float t=Time.unscaledTime;
         Motion m=t<winUntil?Motion.Victory:t<talkUntil?Motion.Joy:
             Night&&t-moveAt>8?Motion.Sleep:t-moveAt>1?Motion.Breathe:Motion.Idle;
-        return creatureAnimation.Frame(Ally.SpeciesId,m,Mathf.FloorToInt(t*6)%6,Ally.Rare);
+        return creatureAnimation.Frame(Ally.SpeciesId,m,CreatureAnimation.Loop(m,t,Ally.SpeciesId),Ally.Rare);
     }
  }
 }
