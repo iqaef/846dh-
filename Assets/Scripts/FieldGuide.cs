@@ -79,18 +79,6 @@ namespace Entermon {
     void OpenEntry(int id){
         selectedEntry=id;rarePreview=Sparkle(id);preview=0;previewStart=Time.unscaledTime;mode=Mode.Entry;
     }
-    void Preview(){
-        float t=Time.unscaledTime-previewStart;
-        int f=CreatureAnimation.PreviewFrame((Motion)preview,t,selectedEntry);
-        var m=(Motion)preview;
-        GUI.DrawTexture(new Rect(63,92,308,308),creatureAnimation.Frame(selectedEntry,m,f,rarePreview),ScaleMode.ScaleToFit);
-        Emote(m,new Rect(63,92,308,308),selectedEntry);
-        Panel(new Rect(40,411,361,72));
-        if(Btn(49,420,58,54,"◀")){preview=(preview+CreatureAnimation.Count-1)%CreatureAnimation.Count;previewStart=Time.unscaledTime;}
-        GUI.Label(new Rect(109,421,222,52),CreatureAnimation.Names[preview],title);
-        if(Btn(333,420,58,54,"▶")){preview=(preview+1)%CreatureAnimation.Count;previewStart=Time.unscaledTime;}
-        Portrait(selectedEntry,new Rect(442,119,72,72),rarePreview);
-    }
     Texture2D HeroPose(int direction,int pose){
         if(traveller==null)traveller=Expedition.Sheet("Hero",6,4,96);
         return traveller[direction*6+pose]??heroes[direction,pose%3];
@@ -133,6 +121,7 @@ namespace Entermon {
         if(attacking){m=lastSkill?Motion.Skill:Motion.Attack;f=CreatureAnimation.Sample(phase);}
         else if(ally&&braceUntil>t){m=Motion.Guard;f=CreatureAnimation.Sample((t-braceStart)/Mathf.Max(.01f,braceUntil-braceStart));}
         else if(hit){m=c.HP<=0?Motion.Defeat:Motion.Hurt;f=CreatureAnimation.Sample((phase-.45f)/.55f);}
+        if(ally&&pendingKnockout&&phase>=1){m=Motion.Defeat;f=CreatureAnimation.Frames-1;}
         if(!ally&&pendingWin&&phase>=1){m=Motion.Defeat;f=CreatureAnimation.Frames-1;}
         if(ally&&pendingWin&&phase>=1){m=Motion.Victory;f=CreatureAnimation.Sample((t-animAt-.36f)*2);}
         return creatureAnimation.Frame(c.SpeciesId,m,f,c.Rare);

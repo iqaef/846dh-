@@ -153,7 +153,7 @@ namespace Entermon {
         }
         for(int i=0;i<Trail.Points.Length;i++){
             var p=Trail.Points[i];if(p.z!=data.zone)continue;
-            if(i<6){if(Trail.Has(data.opened,i))Pin(r,p.x,p.y,big?8:3,Art.C("b3bdc7"));}
+            if(i<6){if(!Trail.Has(data.opened,i))Pin(r,p.x,p.y,big?8:3,Art.C("b3bdc7"));}
             else if(Trail.Has(data.missions,i==6?0:i==10?2:1)&&!Trail.Has(data.finds,i-6))
                 Pin(r,p.x,p.y,big?10:4,Art.C("fc8ac2"));
         }

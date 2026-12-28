@@ -86,10 +86,10 @@ namespace Entermon {
         // Profiles follow the dex in rows of ten. Evolved forms can change anatomy.
         // P paws, W wings, S swimmer, H heavy, F floating, C claws, R coils, B bouncing.
         const string Rig =
-            "PPBHWFPPSH"+"WFPSHCPFSH"+"WPSHPSHCPF"+
-            "PSWWPPWFWH"+"PCSHWPSWWW"+"RWFWHPCSHW"+
-            "PWSHWHFCRP"+"PWSHWPFCRP"+"PWSWWHFCRR"+
-            "PWSHWHFCRP"+"PWSHWPFCRP"+"PWSWWHFCRR";
+            "PPBHWPPPSH"+"WFPFPCPFHP"+"WPSHPFPCPF"+
+            "PWPWPRWBWB"+"HCSPWPFPWP"+"WWBWBHCSPW"+
+            "PWSHWHFCRP"+"PWSHWPFCRP"+"PWSCWHFCRR"+
+            "PWSHWHFCRP"+"PWSHWPFCRP"+"PWSCWHFCRR";
         internal static int Sample(float progress){
             return Mathf.Clamp((int)(progress*Frames),0,Frames-1);
         }

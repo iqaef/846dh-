@@ -9,6 +9,9 @@ namespace Entermon {
         public int callbackOrder => -100;
         public void OnPreprocessBuild(BuildReport report) { Validate(); ValidateArt(); PlayerSettings.productName="ENTERMON"; }
         static void ValidateArt(){
+            if(!System.IO.File.Exists("Assets/Resources/Expedition/Fieldbook.png")||
+                FieldNotes.Entries.Length!=Rules.Dex.Length||new HashSet<string>(FieldNotes.Entries).Count!=Rules.Dex.Length)
+                throw new BuildFailedException("Missing fieldbook picture or species notes");
             foreach(string prefix in new[]{"Kin","Rush"})
                 for(int i=0;i<3;i++)WildArt.Validate(System.IO.File.ReadAllBytes("Assets/Resources/Expedition/"+prefix+i+".bytes"));
             CheckAtlas("Grove",16,128);

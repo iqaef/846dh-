@@ -70,7 +70,14 @@ namespace Entermon {
             int slot=arenaStage<0?Tactics.Choose(enemy,Ally,Random.value):League.Choose(arenaStage,enemy,Ally,arenaTurn++,Random.value);
             ResolveMove(false,slot,before);
         }
-        guard=false;CheckAlly();
+        guard=false;
+        // Hold the defeated creature on screen until the impact has finished.
+        if(Ally.HP==0){
+            pendingKnockout=true;
+            replyAt=animAt+.69f;
+            inputReady=replyAt;
+            braceUntil=0;
+        }
     }
     void Attack(int slot){
         if(pendingReply||pendingWin||Ally.Energy<Tactics.Cost(slot))return;
@@ -81,6 +88,11 @@ namespace Entermon {
         if(enemy.HP==0){pendingWin=true;replyAt+=.25f;}else pendingReply=true;
     }
     GUIStyle impactStyle,smallStyle;
+    void ConditionBadge(float x,Condition condition,int turns){
+        if(condition==Condition.None)return;
+        Fill(new Rect(x,137,330,26),Art.C("213544"));
+        HudText(x+12,139,305,Effects.Name(condition)+" · "+turns);
+    }
     void BattleReadout(){
         if(impactStyle==null){
             impactStyle=new GUIStyle(title){fontSize=24};
@@ -104,11 +116,11 @@ namespace Entermon {
             }
         }
         string hit=(critical?"КРИТ  ":"")+"−"+hitValue;
-        impactStyle.normal.textColor=Color.black;GUI.Label(new Rect(x-99,y+2,200,40),hit,impactStyle);
-        impactStyle.normal.textColor=critical?Art.C("ffdc77"):Color.white;GUI.Label(new Rect(x-100,y,200,40),hit,impactStyle);
+        impactStyle.normal.textColor=Color.black;GUI.Label(new Rect(381,y+2,200,40),hit,impactStyle);
+        impactStyle.normal.textColor=critical?Art.C("ffdc77"):Color.white;GUI.Label(new Rect(380,y,200,40),hit,impactStyle);
     }
     void CommandBar(){
-        bool ready=!(pendingReply||pendingWin)&&Time.unscaledTime>=inputReady;
+        bool ready=!(pendingReply||pendingWin||pendingKnockout)&&Time.unscaledTime>=inputReady;
         for(int i=0;i<4;i++){
             int cost=Tactics.Cost(i);
             GUI.enabled=ready&&Ally.Energy>=cost;
