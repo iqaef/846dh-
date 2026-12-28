@@ -66,7 +66,10 @@ namespace Entermon {
         var before=enemyCondition;
         bool stunned=Tick(enemy,ref enemyCondition,ref enemyTurns);
         if(enemy.HP==0){Finish(true);return;}
-        if(!stunned)ResolveMove(false,Tactics.Choose(enemy,Ally,Random.value),before);
+        if(!stunned){
+            int slot=arenaStage<0?Tactics.Choose(enemy,Ally,Random.value):League.Choose(arenaStage,enemy,Ally,arenaTurn++,Random.value);
+            ResolveMove(false,slot,before);
+        }
         guard=false;CheckAlly();
     }
     void Attack(int slot){
@@ -130,7 +133,7 @@ namespace Entermon {
         GUI.enabled=ready&&!bossBattle;
         if(Btn(495,481,154,45,"Убежать")){mode=Mode.Explore;audioSystem.SetBattle(false);message="Вы покинули бой.";Persist();return;}
         GUI.enabled=ready&&!bossBattle&&data.capsules>0;
-        if(BattleBtn(655,428,282,98,bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules,9))Capture();
+        if(BattleBtn(655,428,282,98,arenaStage>=0?"Бой лиги · поимка закрыта":bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules,9))Capture();
         GUI.enabled=true;
     }
  }

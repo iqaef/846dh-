@@ -88,6 +88,29 @@ namespace Entermon {
                 if(!World.Walkable(World.Create(z)[site.x,site.y])||!bag.Pick(z,m,0)||bag.Pick(z,m,239))throw new BuildFailedException("Harvest site");
             }
             if(!bag.Pick(0,0,240)||bag.Pick(0,0,241)||!bag.Available(7,2,240))throw new BuildFailedException("Harvest refresh");
+            for(int stage=0;stage<11;stage++){
+                var leader=new Creature(League.Roster[stage],League.Levels[stage]);
+                var opponent=new Creature(0,15);
+                for(int energy=0;energy<=10;energy++)for(int target=0;target<=10;target++)for(int turn=0;turn<8;turn++){
+                    leader.Energy=energy;opponent.Energy=target;
+                    leader.HP=turn<4?leader.MaxHP:leader.MaxHP/4;
+                    int slot=League.Choose(stage,leader,opponent,turn,turn/7f);
+                    if(slot<0||slot>3||Tactics.Cost(slot)>energy)throw new BuildFailedException("Illegal arena move");
+                }
+            }
+            var league=new League();
+            var elements=new HashSet<Element>();
+            for(int z=0;z<8;z++){
+                if(league.Eligible(true,true)||!league.CanFight(z,z)||league.CanFight(z,(z+1)%8))
+                    throw new BuildFailedException("Arena unlock mismatch");
+                elements.Add(Rules.Dex[League.Roster[z]].Type);
+                if(!league.Award(z)||league.Award(z)||league.CanFight(z,z)||league.Count!=z+1)
+                    throw new BuildFailedException("Duplicate medal");
+            }
+            if(elements.Count!=8||league.Eligible(false,true)||league.Eligible(true,false)||!league.Eligible(true,true))
+                throw new BuildFailedException("Tournament gate");
+            if(league.Award(8)||league.Award(9)||!league.Award(10)||league.Award(10)||league.Eligible(true,true))
+                throw new BuildFailedException("Champion reward");
             CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);CheckMap(3,3,2);CheckMap(4,3,2); for(int z=5;z<=7;z++) CheckMap(z,3,2);
             foreach(var p in World.Routes){
                 CheckTile(p.zone,p.x,p.y,12);
