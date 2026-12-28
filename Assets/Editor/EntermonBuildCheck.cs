@@ -67,6 +67,27 @@ namespace Entermon {
                     if(Almanac.Weather(z,step)!=Almanac.Weather(z,step+480))throw new BuildFailedException("Weather cycle");
                 }
             }
+            var bag=new Workshop();
+            int meds=0,balls=0;
+            bag.herbs=2;
+            if(bag.Make(0,ref meds,ref balls)||bag.herbs!=2||meds!=0)throw new BuildFailedException("Incomplete recipe charged");
+            bag.herbs=bag.ore=bag.dust=40;
+            for(int i=0;i<5;i++){
+                if(!bag.Make(i,ref meds,ref balls))throw new BuildFailedException("Recipe failed");
+                int sum=bag.herbs+bag.ore+bag.dust;
+                if(i>=2&&(bag.Make(i,ref meds,ref balls)||sum!=bag.herbs+bag.ore+bag.dust))throw new BuildFailedException("Duplicate relic charged");
+            }
+            if(meds!=1||balls!=3||bag.Make(-1,ref meds,ref balls)||bag.Make(5,ref meds,ref balls))throw new BuildFailedException("Recipe output");
+            if(bag.Catch(.88f)<.97f||bag.Protect(100)!=100)throw new BuildFailedException("Relic stacking");
+            bag.equipped=3;
+            if(bag.Protect(100)!=85||bag.Catch(.5f)!=.5f||bag.Protect(1)!=1)throw new BuildFailedException("Guard relic");
+            bag.equipped=2;
+            if(bag.Crit(.1f)<.179f||bag.Protect(100)!=100)throw new BuildFailedException("Attack relic");
+            for(int z=0;z<8;z++)for(int m=0;m<3;m++){
+                var site=Workshop.Site(z,m);
+                if(!World.Walkable(World.Create(z)[site.x,site.y])||!bag.Pick(z,m,0)||bag.Pick(z,m,239))throw new BuildFailedException("Harvest site");
+            }
+            if(!bag.Pick(0,0,240)||bag.Pick(0,0,241)||!bag.Available(7,2,240))throw new BuildFailedException("Harvest refresh");
             CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);CheckMap(3,3,2);CheckMap(4,3,2); for(int z=5;z<=7;z++) CheckMap(z,3,2);
             foreach(var p in World.Routes){
                 CheckTile(p.zone,p.x,p.y,12);

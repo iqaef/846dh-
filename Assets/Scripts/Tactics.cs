@@ -33,8 +33,10 @@ namespace Entermon {
         if(player)enemyWard=false;else guard=false;
         var element=a.Data.Type;
         a.Energy=Mathf.Clamp(a.Energy-Tactics.Cost(slot),0,10);
-        critical=Random.value<Mathf.Clamp(.08f+(a.Data.Speed-b.Data.Speed)*.006f,.04f,.22f);
+        float chance=Mathf.Clamp(.08f+(a.Data.Speed-b.Data.Speed)*.006f,.04f,.22f);
+        critical=Random.value<(player?Pack.Crit(chance):chance);
         int dmg=Tactics.Hit(a,b,slot,block,weather,state,Random.Range(-2,3),critical);
+        if(!player)dmg=Pack.Protect(dmg);
         hitValue=Mathf.Min(b.HP,dmg);b.HP-=hitValue;
         message+=(player?"":"  Ответ • ")+Tactics.Name(a,slot)+(critical?" КРИТ":"")+" −"+hitValue+(block?" (щит)":"");
         if(slot==2){
@@ -128,7 +130,7 @@ namespace Entermon {
         GUI.enabled=ready&&!bossBattle;
         if(Btn(495,481,154,45,"Убежать")){mode=Mode.Explore;audioSystem.SetBattle(false);message="Вы покинули бой.";Persist();return;}
         GUI.enabled=ready&&!bossBattle&&data.capsules>0;
-        if(BattleBtn(655,428,282,98,bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Rules.CaptureChance(enemy)*100)+"%\nКапсулы  "+data.capsules,9))Capture();
+        if(BattleBtn(655,428,282,98,bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules,9))Capture();
         GUI.enabled=true;
     }
  }

@@ -147,9 +147,12 @@ namespace Entermon {
             else if(Trail.Has(data.missions,i==6?0:i==10?2:1)&&!Trail.Has(data.finds,i-6))
                 Pin(r,p.x,p.y,big?10:4,Art.C("fc8ac2"));
         }
+        for(int m=0;m<3;m++)if(Pack.Available(data.zone,m,data.worldSteps)){
+            var site=Workshop.Site(data.zone,m);
+            Pin(r,site.x,site.y,big?8:4,Art.C(mineralColors[m]));
+        }
         if(World.Outside(data.zone))Pin(r,Resident.x,Resident.y,big?12:5,Art.C("ffdb70"));
         Pin(r,data.x,data.y,big?15:7,Color.white);
-        if(World.Outside(data.zone))Pin(r,Resident.x,Resident.y,big?12:5,Art.C("ffdb70"));
         Pin(r,data.x,data.y,big?8:3,Art.C("ef514d"));
     }
     bool ChartUI(){
@@ -180,7 +183,12 @@ namespace Entermon {
             int u=594+153*(i%2),v=334+31*(i/2);
             Fill(new Rect(u,v+8,12,12),Art.C(hues[i]));Text(u+19,v,130,30,labels[i]);
         }
-        if(Btn(590,448,322,52,"Вернуться на тропу")||(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape))chartOpen=false;
+        for(int i=0;i<3;i++){
+            int left=592+i*108;
+            Fill(new Rect(left,433,10,10),Art.C(mineralColors[i]));
+            Text(left+14,424,96,26,Workshop.Materials[i]);
+        }
+        if(Btn(590,456,322,50,"Вернуться на тропу")||(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape))chartOpen=false;
         return true;
     }
  }
