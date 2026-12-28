@@ -67,6 +67,7 @@ namespace Entermon {
         int ArenaIndex(){
             if(arenaStage>=0)return League.Scenes[arenaStage];
             switch(data.zone){
+                case 8:return 1;case 9:return 8;case 10:return 7;
                 case 7:return 4;
                 case 1:return bossBattle?5:4;
                 case 2:return 8;

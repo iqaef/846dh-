@@ -13,7 +13,10 @@ namespace Entermon {
             Color grassDark=C(snow?"789da5":"3b6348"),grassMid=C(snow?"b0c9cc":"6c925b"),grassLight=C(snow?"dbe7db":"99b775");
             Color dirtDark=C(snow?"9a9e97":"8f7759"),dirtMid=C(snow?"c5c5b4":"c5a77c"),dirtLight=C(snow?"e6e2d4":"e0c79c");
             Color waterDeep=C("255873"),waterMid=C("357f91"),waterShallow=C("76b6b0"),shore=C("b9d1ad");
-            if(zone==6){
+            if(zone==8){
+                grassDark=C("47665d");grassMid=C("9ca577");grassLight=C("d7cd89");
+                dirtMid=C("e0bd85");waterDeep=C("144567");waterMid=C("277e9c");waterShallow=C("81e4d8");
+            }else if(zone==6){
                 grassDark=C("194a41");grassMid=C("447e57");grassLight=C("98bc6d");
                 waterDeep=C("164963");waterMid=C("23848b");waterShallow=C("90ded0");
             }else if(zone==5){

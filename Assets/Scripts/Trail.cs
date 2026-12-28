@@ -33,7 +33,14 @@ namespace Entermon {
     static readonly string[] tasks={"Принеси колесо с юго-запада Леса водопадов.","Осмотри три метки в Лесу водопадов.","Изучи жеоду на юго-востоке Эхо-пещеры."};
     static readonly string[] gifts={"+3 капсулы","+2 лекарства","+100 монет"};
     bool TrailAction(){
-        foreach(var p in World.Routes)if(p.zone==data.zone&&Near(p.x,p.y)){Travel(p.to,p.tx,p.ty);return true;}
+        foreach(var p in World.Routes)if(p.zone==data.zone&&Near(p.x,p.y)){
+            if(!Story.Open(p.to,data.bossDefeated,data.northBoss)){
+                message=p.to==8?"Портал требует два сюжетных осколка.":Story.Objective(data.zone);
+                return true;
+            }
+            Travel(p.to,p.tx,p.ty);return true;
+        }
+        if(data.zone>=8)return EchoAction();
         if(data.zone<5)return false;
         int id=data.zone-5;
         if(id==0?Near(10,7):id==1?Near(5,4):Near(6,5)){
@@ -138,6 +145,9 @@ namespace Entermon {
         GUI.DrawTexture(r,chart);
         for(int x=0;x<MapW;x++)for(int y=0;y<MapH;y++){
             int k=map[x,y];
+            if(data.zone>=8&&(k==7||k==9||k==14)&&EchoPin(x,y)){
+                Pin(r,x,y,big?13:6,Art.C("ff80b8"));continue;
+            }
             if(k==12||k==5||k==9||k==14||k==6||k==8)
                 Pin(r,x,y,big?10:4,Art.C(k==12||k==5?"55edfa":k==9?"ffdb70":k==6?"9ef697":k==8?"f2a779":"fc8ac2"));
         }
@@ -171,11 +181,17 @@ namespace Entermon {
         if(World.Outside(data.zone))Text(42,91,525,29,ResidentName+"  •  "+(Night?(Almanac.CanClaim(data.worldSteps,data.lastLantern)?"Ночной дозор · найдите огни":"Дозор завершён"):"Ночной дозор с 18 до 6 часов"));
         float h=514f*MapH/MapW;
         PaintChart(new Rect(42,121+(387-h)/2,514,h),true);
+        if(data.zone>=8){
+            int a=data.zone-8;
+            Text(592,67,326,135,Story.Objective(data.zone));
+            Text(592,205,326,115,EchoStory.Errands[a]+"\n"+(Trail.Has(Story.paid,a)?"Завершено":Trail.Has(Story.accepted,a)?"Собрано "+Story.Pieces(a)+"/2 • "+EchoStory.Patrons[a]:EchoStory.Patrons[a]+" ждёт на западе."));
+        }else{
         Text(592,67,326,34,"ПОЛЕВОЙ ЖУРНАЛ");
         for(int i=0;i<3;i++){
             string note=Trail.Has(data.paid,i)?"Награда получена":!Trail.Has(data.missions,i)?"Найти • "+World.Region(i+5,0):
                 Trail.Ready(data.finds,i)?"Вернуться за наградой":i==1?"Найдено меток: "+Marks+"/3":tasks[i];
             Text(592,105+73*i,325,72,patrons[i]+"  /  "+gifts[i]+"\n"+note);
+        }
         }
         string[] labels={"Выход","Житель","Цель","Сундук","Лечение","Лавка"};
         string[] hues={"55edfa","ffdb70","fc8ac2","b3bdc7","9ef697","f2a779"};

@@ -11,9 +11,10 @@ namespace Entermon {
         new[]{new Vector2Int(4,6),new Vector2Int(6,9),new Vector2Int(13,6),new Vector2Int(5,5)},
         new[]{new Vector2Int(4,6),new Vector2Int(7,10),new Vector2Int(13,9),new Vector2Int(6,5)},
         new[]{new Vector2Int(7,6),new Vector2Int(13,8),new Vector2Int(20,8),new Vector2Int(9,11)},
-        new[]{new Vector2Int(8,3),new Vector2Int(10,9),new Vector2Int(9,11),new Vector2Int(7,7)}
+        new[]{new Vector2Int(8,3),new Vector2Int(10,9),new Vector2Int(9,11),new Vector2Int(7,7)},
+        new[]{new Vector2Int(8,6),new Vector2Int(10,11),new Vector2Int(20,11),new Vector2Int(22,18)}
     };
-    public static Vector2Int Position(int zone,int steps)=>stops[zone==0?0:zone==3?1:zone==5?2:3][steps%240/60];
+    public static Vector2Int Position(int zone,int steps)=>stops[zone==0?0:zone==3?1:zone==5?2:zone==8?4:3][steps%240/60];
     public static int NightId(int steps)=>steps/240+1;
     public static bool CanClaim(int steps,int claimed)=>steps%240>=120&&claimed<NightId(steps);
  }
@@ -21,7 +22,7 @@ namespace Entermon {
     string SkyName=>!World.Outside(data.zone)?"Под крышей":weather==1?"Дождь":weather==2?"Снег":Night?"Луна":"Ясно";
     string ClockLabel=>(((data.worldSteps%240)/10+6)%24).ToString("00")+":"+((data.worldSteps%10)*6).ToString("00");
     Vector2Int Resident=>Almanac.Position(data.zone,data.worldSteps);
-    string ResidentName=>data.zone==0?"Лада":data.zone==3?"Северин":data.zone==5?"Ян":"Ива";
+    string ResidentName=>data.zone==8?"Лоцман Юн":data.zone==0?"Лада":data.zone==3?"Северин":data.zone==5?"Ян":"Ива";
     bool VisitResident(){
         if(!World.Outside(data.zone)||!Near(Resident.x,Resident.y))return false;
         string line;
@@ -33,7 +34,7 @@ namespace Entermon {
         }else if(Night)line="Дозор окончен. Следующая смена завтра после 18 часов.";
         else if(weather==1)line="Под дождём вода бьёт сильнее, а огонь слабеет.";
         else if(weather==2)line="Снег усиливает ледяные атаки. Береги отряд!";
-        else line=data.zone==0?"За оградой на западе тропа к мельнице. После шести ищи мой фонарь.":
+        else line=data.zone==8?"Вода уходит, когда маяк гаснет. За порталом на юго-востоке спрятан архив.":data.zone==0?"За оградой на западе тропа к мельнице. После шести ищи мой фонарь.":
             data.zone==3?"Когда пойдёт снег, бери с собой ледяного спутника.":
             data.zone==5?"За мостом на юго-востоке начинается Лес водопадов.":"За водопадом на северо-востоке есть проход в пещеру.";
         message=ResidentName+": "+line;conversation=true;dx=dy=0;return true;

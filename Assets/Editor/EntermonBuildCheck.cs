@@ -9,6 +9,8 @@ namespace Entermon {
         public int callbackOrder => -100;
         public void OnPreprocessBuild(BuildReport report) { Validate(); ValidateArt(); PlayerSettings.productName="ENTERMON"; }
         static void ValidateArt(){
+            foreach(string prefix in new[]{"Kin","Rush"})
+                for(int i=0;i<3;i++)WildArt.Validate(System.IO.File.ReadAllBytes("Assets/Resources/Expedition/"+prefix+i+".bytes"));
             CheckAtlas("Grove",16,128);
             CheckAtlas("Interior",16,128);
             CheckAtlas("Arenas",9,384);
@@ -84,7 +86,7 @@ namespace Entermon {
             if(Almanac.CanClaim(119,0)||!Almanac.CanClaim(120,0)||Almanac.CanClaim(239,1)||Almanac.CanClaim(240,1)||!Almanac.CanClaim(360,1))
                 throw new BuildFailedException("Incorrect night reward reset");
             if(Effects.WeatherScale(Element.Tide,1)<=1||Effects.WeatherScale(Element.Flame,1)>=1)throw new BuildFailedException("Rain modifiers");
-            foreach(int z in new[]{0,3,5,6}){
+            foreach(int z in new[]{0,3,5,6,8}){
                 var grid=World.Create(z);
                 for(int step=0;step<480;step++){
                     var pos=Almanac.Position(z,step);
@@ -108,11 +110,11 @@ namespace Entermon {
             if(bag.Protect(100)!=85||bag.Catch(.5f)!=.5f||bag.Protect(1)!=1)throw new BuildFailedException("Guard relic");
             bag.equipped=2;
             if(bag.Crit(.1f)<.179f||bag.Protect(100)!=100)throw new BuildFailedException("Attack relic");
-            for(int z=0;z<8;z++)for(int m=0;m<3;m++){
+            for(int z=0;z<11;z++)for(int m=0;m<3;m++){
                 var site=Workshop.Site(z,m);
                 if(!World.Walkable(World.Create(z)[site.x,site.y])||!bag.Pick(z,m,0)||bag.Pick(z,m,239))throw new BuildFailedException("Harvest site");
             }
-            if(!bag.Pick(0,0,240)||bag.Pick(0,0,241)||!bag.Available(7,2,240))throw new BuildFailedException("Harvest refresh");
+            if(bag.Available(0,0,239)||!bag.Pick(0,0,240)||bag.Pick(0,0,241)||!bag.Available(10,2,240))throw new BuildFailedException("Harvest refresh");
             for(int stage=0;stage<11;stage++){
                 var leader=new Creature(League.Roster[stage],League.Levels[stage]);
                 var opponent=new Creature(0,15);
@@ -136,14 +138,28 @@ namespace Entermon {
                 throw new BuildFailedException("Tournament gate");
             if(league.Award(8)||league.Award(9)||!league.Award(10)||league.Award(10)||league.Eligible(true,true))
                 throw new BuildFailedException("Champion reward");
-            CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);CheckMap(3,3,2);CheckMap(4,3,2); for(int z=5;z<=7;z++) CheckMap(z,3,2);
+            for(int route=0;route<8;route++){
+                var story=new EchoStory();
+                if(story.Open(8,false,true)||story.Open(8,true,false)||!story.Open(8,true,true))throw new BuildFailedException("Story entry");
+                for(int act=0;act<3;act++){
+                    int option=1+((route>>act)&1);
+                    if(story.Ready(act)||story.Choose(act,option)==false||story.Choose(act,3-option)||story.Win(act))throw new BuildFailedException("Choice gate");
+                    if(story.Inspect(act,3-option)||!story.Inspect(act,option)||!story.Ready(act)||!story.Win(act)||story.Win(act))throw new BuildFailedException("Story progression");
+                    if(act<2&&!story.Open(9+act,true,true))throw new BuildFailedException("Next chapter");
+                    if(story.Claim(act)||!story.Accept(act)||story.Claim(act))throw new BuildFailedException("Side quest gate");
+                    story.Find(act,0);story.Find(act,1);
+                    if(!story.Claim(act)||story.Claim(act))throw new BuildFailedException("Side reward repeated");
+                }
+                if(story.chapter!=3||story.Ending.Length<10)throw new BuildFailedException("Epilogue");
+            }
+            CheckMap(0,5,5);CheckMap(1,3,2);CheckMap(2,3,2);CheckMap(3,3,2);CheckMap(4,3,2); for(int z=5;z<=10;z++) CheckMap(z,3,2);
             foreach(var p in World.Routes){
                 CheckTile(p.zone,p.x,p.y,12);
                 if(!World.Walkable(World.Create(p.to)[p.tx,p.ty])||!Array.Exists(World.Routes,r=>r.zone==p.to&&r.to==p.zone))throw new BuildFailedException("Invalid return route");
             }
             foreach(var p in Trail.Points) CheckTile(p.z,p.x,p.y,7);
             CheckTile(5,10,7,9);CheckTile(6,5,4,9);CheckTile(7,6,5,9);
-            for(int z=0;z<8;z++){
+            for(int z=0;z<11;z++){
                 var grid=World.Create(z);
                 int x=-1,y=500;Trail.Restore(grid,ref x,ref y);
                 if(!World.Walkable(grid[x,y]))throw new BuildFailedException("Invalid recovered position");

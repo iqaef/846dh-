@@ -2,7 +2,8 @@ using UnityEngine;
 namespace Entermon {
  [System.Serializable]
  public sealed class Workshop {
-    public int herbs,ore,dust,owned,equipped,harvested,day;
+    public int herbs,ore,dust,owned,equipped,day;
+    public long harvested;
     public static readonly string[] Names={"Лекарство","Три капсулы","Зуб рыси","Кора стража","Лунная нить"};
     public static readonly string[] Descriptions={
         "Вернёт до 25 HP в бою.","Для поимки диких существ.",
@@ -34,14 +35,15 @@ namespace Entermon {
     // Each zone has one site of each kind. Day zero begins at 06:00.
     static readonly int[,] Sites={
         {6,8,41,6,24,27},{6,8,26,6,14,19},{7,9,18,6,12,11},{6,8,42,6,24,27},
-        {6,8,26,5,16,21},{6,8,25,5,15,21},{6,7,26,5,16,18},{6,8,26,6,16,19}
+        {6,8,26,5,16,21},{6,8,25,5,15,21},{6,7,26,5,16,18},{6,8,26,6,16,19},
+        {9,7,21,14,17,20},{9,7,21,14,17,20},{9,7,21,14,17,20}
     };
     public static Vector2Int Site(int z,int m)=>new Vector2Int(Sites[z,m*2],Sites[z,m*2+1]);
-    public bool Available(int z,int m,int steps)=>day!=steps/240||(harvested&(1<<(3*z+m)))==0;
+    public bool Available(int z,int m,int steps)=>day!=steps/240||(harvested&(1L<<(3*z+m)))==0;
     public bool Pick(int z,int m,int steps){
         if(!Available(z,m,steps))return false;
         if(day!=steps/240){day=steps/240;harvested=0;}
-        harvested|=1<<(3*z+m);
+        harvested|=1L<<(3*z+m);
         if(m==0)herbs+=3;else if(m==1)ore+=2;else dust++;
         return true;
     }

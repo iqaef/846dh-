@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace Entermon {
     public static class World {
-        public static bool Outside(int z)=>z==0||z==3||z==5||z==6;
+        public static bool Outside(int z)=>z==0||z==3||z==5||z==6||z==8;
         public struct Route {
             public int zone,x,y,to,tx,ty;
             public Route(int z,int a,int b,int dest,int u,int v){zone=z;x=a;y=b;to=dest;tx=u;ty=v;}
@@ -9,7 +9,10 @@ namespace Entermon {
         public static readonly Route[] Routes={
             new Route(0,2,10,5,3,2),new Route(5,2,2,0,3,10),
             new Route(5,29,20,6,3,2),new Route(6,2,2,5,29,19),
-            new Route(6,23,4,7,3,2),new Route(7,2,2,6,24,4)
+            new Route(6,23,4,7,3,2),new Route(7,2,2,6,24,4),
+            new Route(2,20,10,8,3,2),new Route(8,2,2,2,19,10),
+            new Route(8,28,20,9,3,2),new Route(9,2,2,8,28,19),
+            new Route(9,28,20,10,3,2),new Route(10,2,2,9,28,19)
         };
         public const int Footprint=15,Bridge=16,Fence=17,Lamp=18,Garden=19,Rug=20,Bookshelf=21,Column=22,House=23;
         public static bool Walkable(int k)=>k==0||k==1||k==4||k==10||k==13||k==Bridge||k==Lamp||k==Garden||k==Rug;
@@ -86,7 +89,7 @@ namespace Entermon {
                 "#iirirrrrrrrrrrrrrririi#",
                 "#iirirrrrrrrrrrrrrririi#",
                 "#iiriFFiiiiiiiFFFiiirii#",
-                "#iirrrrrrrrrrrrrrrrrrii#",
+                "#iirrrrrrrrrrrrrrrrrPii#",
                 "#iiciiiiiiiiiiiiiiiicii#",
                 "#iiLiiLiiLiiiiLiiLiiLii#",
                 "#iiFiiFiiFiiiiFiiFiiFii#",
@@ -230,6 +233,84 @@ namespace Entermon {
                 "#iiiiiii###iiiii#qqqqq#qqqqqiii#",
                 "#iiiiiii###iiiiii#q#####qqiiiii#",
                 "################################"
+            },
+            new string[]{
+                "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+                "T..............~~~.............T",
+                "T.P.............~~~............T",
+                "T..====..J..J...~~~TTT..TT.....T",
+                "T.....N.........~~~.....s......T",
+                "T...........s...BBB............T",
+                "T..M............~~~............T",
+                "T..............~~~.....gggggg..T",
+                "T.ff..ff.......~~~....ggggggg..T",
+                "T.............~~~......gggg....T",
+                "T....N........~~~..............T",
+                "T....=====l====BB..=l====A.....T",
+                "T.............~~~..............T",
+                "T.............~~~..............T",
+                "T~~....ggggg...~~~.............T",
+                "T~~~....gggg...~~~.............T",
+                "T~~~~..........~~~..ff..fff....T",
+                "T~~~~~..........~~~............T",
+                "T~~~~.......s...BBB....J...J...T",
+                "T~~~~..s........~~~..l.........T",
+                "T~~~~...........BBB.........P..T",
+                "T~~~~.TT..TT....~~~............T",
+                "T~~~~..........~~~.............T",
+                "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+            },
+            new string[]{
+                "################################",
+                "#iiiiiiiiiiiiiiiiiiiiiiiiiiiiii#",
+                "#iPiiiiiiiiiiii~~~iiiiiiiiiiiii#",
+                "#iiiiiiiLLLLLLi~~~iLLLLLLiiiiii#",
+                "#iiiiiNiiiqqqqi~~~iiqqqisiiiiii#",
+                "#iiiiiiiiiiisii~~~iiiiiiiiiiiii#",
+                "#iiMiiiiiiiiiiiBBBiiiiiiii~~~ii#",
+                "#iiiiiciiiiiiii~~~iiiiiiiiciiii#",
+                "#iiiiiiiiiiiiii~~~iiiiiiiiiiiii#",
+                "#iiiiiiiLLLLLLi~~~iLLLLLLiiiiii#",
+                "#iiiiNiiiiqqqqi~~~iiqqqiiiiiiii#",
+                "#iiiiiiiiiiiiiiBBBiiiiiiiAiiiii#",
+                "#i~~~~iiiiiiiii~~~iiiiiiiiiiiii#",
+                "#iiiiiciiiiiiii~~~iiiiiiiiciiii#",
+                "#iiiiiiiiiiiiii~~~iiiiiiiiiiiii#",
+                "#iiiiiiiLLLLLLi~~~iLLLLLLiiiiii#",
+                "#iiiiiiiiiqqqqi~~~iiqqqiiiiiiii#",
+                "#iiiiiiiiiiiiiiBBBiiiiiiiiiiiii#",
+                "#iiiiiiiiiiisii~~~iiiiiiiiiiiii#",
+                "#iiiiicsiiiiiii~~~iiiiiiiiciiii#",
+                "#iiiiiiiiiiiiii~~iiiiiiiiiiiPii#",
+                "#iiiiiiiLLLLLLi~~~iLLLLLLiiiiii#",
+                "#iiiiiiiiiiiiiiiiiiiiiiiiiiiiii#",
+                "################################"
+            },
+            new string[]{
+                "################################",
+                "#iiiiiiiiiiiiiiiiiiiiiiiiiiiiii#",
+                "#iPiiiiiiiiiiiiiiiiiiiiiiiiiiii#",
+                "#iiiiiciiiiiciiiiiiiciiiiiciiii#",
+                "#iiiiiNiiiiiii~iii~iiiiisiiiiii#",
+                "#iiiiiiiiiiis~~iii~~~iiiiiiiiii#",
+                "#iiMiiiiiii~~~iiiii~~qqqqiiiiii#",
+                "#iiiiiiiiiqqqqiiiiiiiqqqqiiiiii#",
+                "#iiiiiciiiqqqqrrrrric~~iiiciiii#",
+                "#iiiiiiii~~iirrrrrrrii~~iiiiiii#",
+                "#iiiiNiiiiiiirrrrrrriiiiiiiiiii#",
+                "#iiiiiiiiiiiirrrrrrriiiiiAiiiii#",
+                "#iiiiiiiiiiiirrrrrrriiiiiiiiiii#",
+                "#iiiiiiii~~iirrrrrrrii~~iiiiiii#",
+                "#iiiiiciii~~cirrrrrici~iiiciiii#",
+                "#iqqqqiiii~~iiiiiiiii~~iiiiiiii#",
+                "#iqqqqiiiii~~~iiiii~~~iiiiiiiii#",
+                "#iiiiiiiiiii~~~iii~~~iiiiiiiiii#",
+                "#iiiiiiiiiiisi~iii~qqqqiiiiiiii#",
+                "#iiiiiisiiiiiiiiiiiqqqqiiiiiiii#",
+                "#iiiiiciiiiiciiiiiiiciiiiiciiii#",
+                "#iiiiiiiiiiiiiiiiiiiiiiiiiiiiii#",
+                "#iiiiiiiiiiiiiiiiiiiiiiiiiiiiii#",
+                "################################"
             }
         };
         static int Decode(char c){switch(c){case '.':return 0;case '=':return 1;case 'T':return 2;case '~':return 3;case 'g':return 4;case 'H':return 5;case 'M':return 6;case 's':return 7;case 'S':return 8;case 'N':return 9;case 'i':return 10;case '#':return 11;case 'P':return 12;case 'q':return 13;case 'A':return 14;case 'F':return 15;case 'B':return 16;case 'f':return 17;case 'l':return 18;case 'D':return 19;case 'r':return 20;case 'L':return 21;case 'c':return 22;case 'J':return 23;default:throw new System.ArgumentException("Unknown map tile "+c);}}
@@ -244,21 +325,24 @@ namespace Entermon {
             if(k==2||k==Fence||k==Garden)return 0;
             return outdoor?1:10;
         }
-        public static string Region(int zone,int x)=>zone==5?"Мельничная деревня":zone==6?"Лес водопадов":zone==7?"Эхо-пещера":zone==3?"Северный приют":zone==4?"Ледяное святилище":zone==1?"Кристальные руины":zone==2?"Дом исследователей":x>15?"Озёрная тропа":x>9?"Мшистая роща":"Долина истоков";
+        public static string Region(int zone,int x)=>zone==8?"Соляная гавань":zone==9?"Затопленный архив":zone==10?"Маяк эха":zone==5?"Мельничная деревня":zone==6?"Лес водопадов":zone==7?"Эхо-пещера":zone==3?"Северный приют":zone==4?"Ледяное святилище":zone==1?"Кристальные руины":zone==2?"Дом исследователей":x>15?"Озёрная тропа":x>9?"Мшистая роща":"Долина истоков";
         static readonly int[] West={0,1,3,5,12,14,20};
         static readonly int[] East={2,4,13,16,17,21,22};
         static readonly int[] Ruins={3,15,17,18,19,21,23};
         static readonly int[] North={30,31,32,36,37,38,39,40,41,42,43,44};
         static readonly int[] Shrine={30,32,33,34,35,38,41,44,45,46,47,50};
+        static readonly int[] Coast={57,92,98,102,111,112,25};
+        static readonly int[] Vault={48,96,97,107,116,117,118};
+        static readonly int[] Beacon={53,105,106,108,109,115,119};
         public static readonly int[] Habitats={0,1,3,4,6,7};
         public static int WildId(int zone,int fallback,int roll){
             int group=System.Array.IndexOf(Habitats,zone);
             return group>=0&&roll<5?60+group*5+roll:fallback;
         }
         public static Creature Encounter(int zone,int x,bool night=false){
-            var pool=zone==7?Ruins:zone==6?East:zone==4?Shrine:zone==3?North:zone==1?Ruins:x>15?East:West;
+            var pool=zone==8?Coast:zone==9?Vault:zone==10?Beacon:zone==7?Ruins:zone==6?East:zone==4?Shrine:zone==3?North:zone==1?Ruins:x>15?East:West;
             if(night&&(zone==0||zone==3)&&Random.value<.25f)pool=new[]{33,34,35};
-            int level=zone==7?Random.Range(4,7):zone==6?Random.Range(2,5):zone==4?Random.Range(11,17):zone==3?Random.Range(8,13):zone==1?Random.Range(5,9):x>15?Random.Range(3,6):Random.Range(1,4);
+            int level=zone>=8?Random.Range(16+(zone-8)*3,21+(zone-8)*3):zone==7?Random.Range(4,7):zone==6?Random.Range(2,5):zone==4?Random.Range(11,17):zone==3?Random.Range(8,13):zone==1?Random.Range(5,9):x>15?Random.Range(3,6):Random.Range(1,4);
             int species=WildId(zone,pool[Random.Range(0,pool.Length)],Random.Range(0,12));
             return new Creature(species,level){Rare=Random.Range(0,64)==0};
         }
