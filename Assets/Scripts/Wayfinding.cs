@@ -60,6 +60,7 @@ namespace Entermon {
         }
     }
     void RoutePins(Rect r,bool big){
+        if(NextSign(out var track))Pin(r,track.x,track.y,big?14:6,Art.C("83ffcb"));
         var goal=Journey.Cache(map,data.zone);
         if((J.caves&(1<<data.zone))==0)Pin(r,goal.x,goal.y,big?10:4,Art.C("b3bdc7"));
         if(World.Outside(data.zone))Pin(r,Guest.x,Guest.y,big?10:4,Art.C("ffdb70"));
@@ -81,6 +82,14 @@ namespace Entermon {
     void LocalActivity(){
         var cache=Journey.Cache(map,data.zone);int flag=1<<data.zone;
         bool egg=false,enter=false,dig=false;string action=null;
+        if(!walking&&NextSign(out var sign)&&Near(sign.x,sign.y)){
+            if(Btn(725,302,219,54,TrackStage==2?"Наблюдать":"Изучить след"))ReadSign();
+            return;
+        }
+        if(!walking&&World.Outside(data.zone)&&Meet(true)){
+            if(Btn(725,302,219,54,"Наблюдать"))Meet();
+            return;
+        }
         if(walking)action="Остановиться  •  "+(path.Count-waypoint);
         else if(Near(cache.x,cache.y)&&(J.caves&flag)==0){dig=(J.caches&flag)==0;enter=!dig;action=dig?"Раскопать тайник":"Войти в грот";}
         else if(Storm&&J.raidDay!=Almanac.NightId(data.worldSteps))action="Страж бури";

@@ -205,6 +205,22 @@ namespace Entermon {
         }
         static void CheckMap(int zone,int x,int y){
             var map=World.Create(zone);var seen=new bool[map.GetLength(0),map.GetLength(1)];var queue=new Queue<Vector2Int>();
+            if(Tracking.Habitat(zone)){
+                int flags=0;
+                for(int day=0;day<5;day++){
+                    var spots=Tracking.Signs(map,zone,day);
+                    int species=Tracking.Species(zone,day);
+                    if(species<0||species>=Rules.Dex.Length||new HashSet<Vector2Int>(spots).Count!=3)
+                        throw new BuildFailedException("Bad tracking route");
+                    var origin=new Vector2Int(x,y);
+                    foreach(var spot in spots){
+                        if(Wayfinding.Find(map,origin,spot)==null)throw new BuildFailedException("Unreachable sign");
+                        origin=spot;
+                    }
+                    flags=Tracking.Advance(flags,zone);
+                    if(Tracking.Stage(flags,zone)!=Math.Min(3,day+1))throw new BuildFailedException("Tracking progress");
+                }
+            }
             var cache=Journey.Cache(map,zone);
             if(!World.Walkable(map[cache.x,cache.y]))throw new BuildFailedException("Blocked cache "+zone);
             if(!World.Walkable(map[x,y]))throw new BuildFailedException("Blocked spawn.");

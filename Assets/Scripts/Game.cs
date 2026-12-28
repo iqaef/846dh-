@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Entermon {
 public sealed partial class Game : MonoBehaviour {
- enum Mode { Starter, Explore, Battle, Dex, Shop, Journal, Catalog, Reserve, Bag, Entry, LeaguePage, Adventure, Pair }
+ enum Mode { Starter, Explore, Battle, Dex, Shop, Journal, Catalog, Reserve, Bag, Entry, LeaguePage, Adventure, Pair, Observation, Album }
  Mode mode; int selectedEntry;
  [Serializable] sealed class Save { public Journey journey=new Journey(); public EchoStory echo=new EchoStory(); public League league=new League(); public Workshop pack=new Workshop(); public List<Creature> team=new List<Creature>(); public List<Creature> reserve=new List<Creature>(); public int x=5,y=5,capsules=8,coins,activeIndex,wins,catches,quest,zone,worldSteps; public long seenMask,ownedMask,seenHigh,ownedHigh,rareMask,rareHigh; public int lastLantern,opened,missions,finds,paid; public int tonics=3; public bool rewardClaimed,bossDefeated,northQuest,northBoss,muted; }
  Save data=new Save(); Creature enemy; int active,steps; bool guard; string message="Выберите первого спутника."; Texture2D[,,] ground,props; Texture2D[,] heroes; Texture2D[] arenas,cardTextures; GUIStyle panelStyle,cardStyle; GUIStyle[] battleButtons; Texture2D panelTexture,lightMask,glow,shortShadow,longShadow; Texture2D[,] grassMotion,particles,interiorFloors,paving; Texture2D[,,,] terrainEdges; Vector2Int[] edgeSteps={new Vector2Int(0,-1),new Vector2Int(1,0),new Vector2Int(0,1),new Vector2Int(-1,0)}; Texture2D[,,] regionProps; Texture2D[] weatherSprites,landscapes=new Texture2D[11]; Texture2D[,] sceneProps=new Texture2D[2,24]; Texture2D bridgeDeck; Texture2D[] carpets; float transitionAt=-10,celebrationAt=-10; int celebrationKind,celebrationBefore,celebrationAfter; string celebrationText=""; bool Celebrating=>Time.unscaledTime-celebrationAt<CelebrationDuration; float CelebrationDuration=>celebrationKind==2?2.8f:1.75f; Vector2 cameraOrigin,cameraVelocity; bool cameraInitialized; int cameraZone=-1; float dayShade,nightBlend; Texture2D[,,] decorations; bool lastSkill; Element effectElement; float displayAllyHP,displayEnemyHP; int displayAllyID=-1,displayEnemyID=-1; int facing,catalogPage,reservePage; bool bossBattle,chooseSwitch; int bossChapter,weather; Condition allyCondition,enemyCondition; int allyTurns,enemyTurns; GameAudio audioSystem; bool Night=>data.worldSteps%240>=120; float inputReady; float moveAt=-10,animAt=-10,replyAt; int animSide; bool pendingReply,pendingWin,pendingKnockout; Vector2 previous; string region="Долина истоков"; Texture2D[] monsters,icons; CreatureAnimation creatureAnimation; int[,] map=new int[24,16]; GUIStyle title,label,button; float nextMove; int dx,dy;
@@ -106,14 +106,14 @@ public sealed partial class Game : MonoBehaviour {
           }
           for(int ripple=0;ripple<2;ripple++){float q=Mathf.Repeat(Time.unscaledTime*.45f+wx*.19f+wy*.29f+ripple*.5f,1f);float width=5+q*18;Fill(new Rect(x*38+19-width/2,y*38+12+ripple*13,width,1),new Color(.7f,.93f,.89f,Mathf.Sin(q*Mathf.PI)*.45f));}}
    }
-   Footpath(ox,oy);bool heroDrawn=false;
+   Footpath(ox,oy);DrawTrack(ox,oy);bool heroDrawn=false;
    int minX=Mathf.Max(0,Mathf.FloorToInt(ox)-1),maxX=Mathf.Min(MapW-1,Mathf.CeilToInt(ox+19));int minY=Mathf.Max(0,Mathf.FloorToInt(oy)-1),maxY=Mathf.Min(MapH-1,Mathf.CeilToInt(oy+12));
    for(int wy=minY;wy<=maxY;wy++)for(int wx=minX;wx<=maxX;wx++){int k=map[wx,wy];if(k==2||k==5||k==6||k==8||k==11||k==12||k==14||k==World.House||k==World.Column){float px=(wx-ox)*38+19,py=(wy-oy)*38+31;bool sun=outdoor&&!Night&&weather==0;
         float shadowLength=sun?28+dayShade*48:22;
         float offset=sun?Mathf.Cos(data.worldSteps%240*Mathf.PI/120f)*15:0;
         GUI.DrawTexture(new Rect(px-31+offset,py-10,62,shadowLength),sun?longShadow:shortShadow);}}
    for(int wy=minY;wy<=maxY;wy++){
-      if(outdoor)for(int rx=minX;rx<=maxX;rx++)Roam(rx,wy,new Rect((rx-ox)*38,(wy-oy)*38,38,38));
+      if(outdoor)for(int rx=Mathf.Max(1,minX-4);rx<=maxX;rx++)Roam(rx,wy,new Rect((rx-ox)*38,(wy-oy)*38,38,38));
       if(outdoor&&wy==Resident.y)DrawResident(ox,oy);if(outdoor&&wy==Guest.y)DrawGuest(ox,oy);
       if(!heroDrawn&&pos.y<wy){DrawHero(pos,ox,oy,frame);heroDrawn=true;}
       for(int wx=minX;wx<=maxX;wx++){
@@ -240,7 +240,7 @@ public sealed partial class Game : MonoBehaviour {
  bool BattleBtn(float x,float y,float w,float h,string s,int style)=>GUI.Button(new Rect(x,y,w,h),s,battleButtons[style]);
  void Fill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
  void Bar(float x,float y,float w,float value,Color color){Fill(new Rect(x-1,y-1,w+2,11),Art.C("a48a61"));Fill(new Rect(x,y,w,9),Art.C("142436"));float filled=w*Mathf.Clamp01(value);if(filled>0){Fill(new Rect(x,y,filled,9),Color.Lerp(color,Art.C("243a45"),.25f));Fill(new Rect(x,y,filled,3),Color.Lerp(color,Color.white,.4f));}}
- void OnGUI(){GUI.enabled=true;Styles();var safe=Screen.safeArea;float scale=Mathf.Min(safe.width/960f,safe.height/540f);if(scale<=0)return;GUI.matrix=Matrix4x4.TRS(new Vector3(safe.x+(safe.width-960*scale)/2,Screen.height-safe.yMax+(safe.height-540*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));Fill(new Rect(0,0,960,540),Art.C("101f30"));Page();if(home){Home();return;}if(mode==Mode.Entry&&!Celebrating){Fieldbook();return;}if(mode==Mode.Starter)GUI.DrawTexture(new Rect(0,0,960,540),arenas[0],ScaleMode.ScaleAndCrop);Panel(new Rect(12,4,936,43));GUI.DrawTexture(new Rect(23,11,26,26),icons[5]);GUI.DrawTexture(new Rect(911,11,26,26),icons[5]);GUI.Label(new Rect(0,5,960,40),"ENTERMON  /  ОСКОЛКИ МИРА",title);if(Celebrating){DrawCelebration();return;}
+ void OnGUI(){GUI.enabled=true;Styles();var safe=Screen.safeArea;float scale=Mathf.Min(safe.width/960f,safe.height/540f);if(scale<=0)return;GUI.matrix=Matrix4x4.TRS(new Vector3(safe.x+(safe.width-960*scale)/2,Screen.height-safe.yMax+(safe.height-540*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));Fill(new Rect(0,0,960,540),Art.C("101f30"));Page();if(home){Home();return;}if(mode==Mode.Album){Album();return;}if(mode==Mode.Observation){ObservationPage();return;}if(mode==Mode.Entry&&!Celebrating){Fieldbook();return;}if(mode==Mode.Starter)GUI.DrawTexture(new Rect(0,0,960,540),arenas[0],ScaleMode.ScaleAndCrop);Panel(new Rect(12,4,936,43));GUI.DrawTexture(new Rect(23,11,26,26),icons[5]);GUI.DrawTexture(new Rect(911,11,26,26),icons[5]);GUI.Label(new Rect(0,5,960,40),"ENTERMON  /  ОСКОЛКИ МИРА",title);if(Celebrating){DrawCelebration();return;}
  if(mode==Mode.Starter){Panel(new Rect(25,54,910,45));Text(42,65,880,30,"Долина пробуждается. Выберите своего первого спутника.");for(int i=0;i<3;i++){float x=30+i*305;var c=Rules.Dex[i];cardStyle.normal.background=cardTextures[i];GUI.Box(new Rect(x,108,290,389),GUIContent.none,cardStyle);GUI.DrawTexture(new Rect(x+10,118,270,160),arenas[0],ScaleMode.ScaleAndCrop);Portrait(i,new Rect(x+18,125,51,51));float bob=Mathf.Sin(Time.unscaledTime*2+i)*3;GUI.DrawTexture(new Rect(x+65,118+bob,160,160),creatureAnimation.Frame(i,CreatureAnimation.Motion.Idle,CreatureAnimation.Loop(CreatureAnimation.Motion.Idle,Time.unscaledTime,i)),ScaleMode.ScaleToFit);Fill(new Rect(x+16,282,258,3),Visuals.ElementColor(c.Type));Text(x+20,291,250,122,c.Name+" · "+Rules.ElementName(c.Type)+"\n"+c.Description+"\n"+c.Move);if(Btn(x+20,426,250,52,"Выбрать"))StartWith(i);}return;}
  if(mode==Mode.Explore){Vector2 pos=HeroRenderPosition();float ox=cameraOrigin.x,oy=cameraOrigin.y;float progress=Mathf.Clamp01((Time.unscaledTime-moveAt)/.13f);int frame=progress<1?1+steps%2:0;var normalMatrix=GUI.matrix;
  const float zoom=960f/722;
@@ -260,6 +260,7 @@ public sealed partial class Game : MonoBehaviour {
  if(mode==Mode.Adventure){JourneyPage();return;}
  if(mode==Mode.Pair){PairScene();return;}
  if(mode==Mode.Journal){
+ if(!showErrands&&Btn(643,362,260,55,"Альбом   •   "+J.album.Count)){leaf=J.album.Count-1;mode=Mode.Album;return;}
  if(!showErrands&&Btn(643,299,260,55,"Приключения")){OpenJourney(0);return;}
  if(showErrands){EchoJournal();return;}
  if(data.northBoss&&Btn(643,230,260,58,"Хроника маяка")){showErrands=true;return;}

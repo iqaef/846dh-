@@ -63,6 +63,7 @@ namespace Entermon {
         ScriptLine(new Rect(503,375,375,25),"Сильный приём — "+Tactics.Name(species,3)+"  (7)",16,dark);
         if(id>=60&&id<90)ScriptLine(new Rect(503,404,365,27),"Место встречи — "+Habitat(id),16,green);
         else ScriptLine(new Rect(503,404,365,27),Owned(id)?"Есть в коллекции":"Записан при встрече",16,green);
+        if(Studied(id))ScriptLine(new Rect(503,433,363,20),"✓  Зарисовка с натуры",14,brown,true);
         int back=Adjacent(-1),next=Adjacent(1);
         if(Btn(32,479,198,52,"К бестиарию")){mode=Mode.Catalog;return;}
         if(Sparkle(id)&&Btn(239,479,210,52,rarePreview?"★ Редкая":"Обычная"))rarePreview=!rarePreview;

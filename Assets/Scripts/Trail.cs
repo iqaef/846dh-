@@ -178,9 +178,9 @@ namespace Entermon {
         }
         Panel(new Rect(14,50,932,476));
         if(World.Outside(data.zone))Text(42,91,525,29,ResidentName+"  •  "+(Night?(Almanac.CanClaim(data.worldSteps,data.lastLantern)?"Ночной дозор · найдите огни":"Дозор завершён"):"Ночной дозор с 18 до 6 часов"));
-        float unit=Mathf.Min(514f/MapW,382f/MapH);
-        Rect area=new Rect(299-unit*MapW/2,315-unit*MapH/2,unit*MapW,unit*MapH);
-        PaintChart(area,true);ChartTravel(area);
+        float unit=Mathf.Min(514f/MapW,326f/MapH);
+        Rect area=new Rect(299-unit*MapW/2,287-unit*MapH/2,unit*MapW,unit*MapH);
+        PaintChart(area,true);ChartTravel(area);TrackChart();
         if(data.zone>=8){
             int a=data.zone-8;
             Text(592,67,326,135,Story.Objective(data.zone));

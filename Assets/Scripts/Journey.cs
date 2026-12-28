@@ -2,6 +2,9 @@ using System;
 using UnityEngine;
 namespace Entermon {
  [Serializable] public sealed class Journey {
+    public System.Collections.Generic.List<Study> album=new System.Collections.Generic.List<Study>();
+    public int trackDay,tracks;
+    public long studied,studiedHigh;
     public string name="";
     public int hair,coat,furniture,egg,due,genes,fish,castAfter,caches,caves,chapter,side,bond,ending,partner,raidDay,duos;
     public bool ride,rareEgg;

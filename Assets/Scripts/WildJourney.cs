@@ -2,13 +2,14 @@ using UnityEngine;
 namespace Entermon {
  public sealed partial class Game {
     bool raid;
-    int lastWild=-1,wildUntil;
+    readonly System.Collections.Generic.Dictionary<int,int> wildRest=new System.Collections.Generic.Dictionary<int,int>();
+    int Nest(int x,int y)=>data.zone*65536+y*256+x;
     int WildAt(int x,int y){
         if(!World.Outside(data.zone)||x<1||y<1||x>=MapW-2||y>=MapH-1)return -1;
         bool grass=map[x,y]==4&&(x*7+y*13)%5==1;
         bool meadow=map[x,y]==0&&(x*47+y*31)%43==1;
         if((!grass&&!meadow)||!World.Walkable(map[x+1,y]))return -1;
-        if(x+y*MapW==lastWild&&data.worldSteps<wildUntil)return -1;
+        if(wildRest.TryGetValue(Nest(x,y),out var until)&&data.worldSteps<until)return -1;
         return World.Roamer(data.zone,x,y);
     }
     int RangeX(int x,int y){
@@ -18,7 +19,12 @@ namespace Entermon {
     }
     float Pace(int x,int y){
         int n=RangeX(x,y);
-        return n*(.5f+.5f*Mathf.Sin(Time.unscaledTime*1.6f/n+x*3+y*2));
+        float t=Time.unscaledTime;
+        float phase=t*(1.15f+(x*13+y*7)%7*.14f)/n+x*3+y*2;
+        float patrol=Mathf.SmoothStep(0,n,Mathf.Clamp01(.5f+.64f*Mathf.Sin(phase)));
+        float distance=Mathf.Abs(data.x-x-patrol)+Mathf.Abs(data.y-y);
+        if(distance<3&&((x+y)%3)==1)patrol=Mathf.Lerp(patrol,Mathf.Clamp(data.x-x,0,n),1-distance/3);
+        return patrol;
     }
     Vector2Int Guest=>Almanac.Position(data.zone,data.worldSteps+120);
     bool VisitGuest(){
@@ -34,17 +40,26 @@ namespace Entermon {
     }
     void Roam(int x,int y,Rect r){
         int id=WildAt(x,y);if(id<0)return;
-        float px=r.x+38*Pace(x,y),py=r.y-5+2*Mathf.Sin(Time.unscaledTime*6+x);
+        float offset=Pace(x,y),px=r.x+38*offset;
+        if(px< -42||px>730)return;
+        float t=Time.unscaledTime;
+        bool close=Near(x+Mathf.RoundToInt(offset),y);
+        float hop=close?0:Mathf.Abs(Mathf.Sin(t*(3+id%3)+x))*(id%3==0?6:2);
+        float py=r.y-5-hop;
         GUI.DrawTexture(new Rect(px,r.y+25,36,11),shortShadow);
-        if(Near(x+Mathf.RoundToInt(Pace(x,y)),y))GUI.DrawTexture(new Rect(px+10,py-15,17,17),icons[5]);
+        if(close)GUI.DrawTexture(new Rect(px+10,py-15,17,17),icons[5]);
         if(!monsters[id]&&id>=60)monsters[id]=WildArt.Texture(WildArt.Render(id,false),128);
-        GUI.DrawTexture(new Rect(px,py,38,38),monsters[id]);
+        if(close&&detail>0){
+            var motion=Night?CreatureAnimation.Motion.Breathe:CreatureAnimation.Motion.Joy;
+            GUI.DrawTexture(new Rect(px-2,py-4,42,42),creatureAnimation.Frame(id,motion,CreatureAnimation.Loop(motion,t,id)));
+        }else GUI.DrawTexture(new Rect(px,py,38,38),monsters[id]);
     }
-    bool Meet(){
+    bool Meet(bool previewOnly=false){
         for(int y=data.y-1;y<=data.y+1;y++)for(int x=data.x-5;x<=data.x+1;x++){
             int id=WildAt(x,y);if(id<0||!Near(x+Mathf.RoundToInt(Pace(x,y)),y))continue;
-            lastWild=x+y*MapW;wildUntil=data.worldSteps+24;
-            var c=World.Encounter(data.zone,x,Night);c.SpeciesId=id;c.Heal();BeginBattle(c,false);return true;
+            if(previewOnly)return true;
+            wildRest[Nest(x,y)]=data.worldSteps+24;
+            var c=World.Encounter(data.zone,x,Night);c.SpeciesId=id;c.Heal();Observe(c,false);return true;
         }
         return false;
     }

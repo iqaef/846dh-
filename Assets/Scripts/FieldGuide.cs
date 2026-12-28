@@ -40,7 +40,7 @@ namespace Entermon {
             pageTime=Time.unscaledTime;lastPage=mode;lastHome=home;
         }
         float p=Mathf.Clamp01((Time.unscaledTime-pageTime)*6);
-        if(mode==Mode.Battle||mode==Mode.Explore||home||Celebrating)return;
+        if(mode==Mode.Album||mode==Mode.Observation||mode==Mode.Battle||mode==Mode.Explore||home||Celebrating)return;
         if(mode!=Mode.Starter&&mode!=Mode.Entry&&mode!=Mode.Catalog){
             GUI.DrawTexture(new Rect(0,48,960,492),arenas[mode==Mode.Shop?0:8],ScaleMode.ScaleAndCrop);
             Fill(new Rect(0,48,960,492),new Color(.025f,.055f,.1f,.68f));

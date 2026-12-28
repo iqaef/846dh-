@@ -18,6 +18,9 @@ namespace Entermon {
         if(s.echo==null)s.echo=new EchoStory();
         if(s.league==null)s.league=new League();
         var j=s.journey;
+        if(j.album==null)j.album=new List<Study>();
+        j.album.RemoveAll(a=>a==null||!a.Valid());
+        foreach(var a in j.album)Discovery.Add(ref j.studied,ref j.studiedHigh,a.id);
         j.coat=Mathf.Clamp(j.coat,0,3);j.hair=Mathf.Clamp(j.hair,0,3);
         if(j.egg<0||j.egg>Rules.Dex.Length)j.egg=0;
         j.genes=Mathf.Clamp(j.genes,0,12);
@@ -55,10 +58,10 @@ namespace Entermon {
     }
 #if UNITY_EDITOR
     public static bool CheckJourneySave(){
-        var s=new Save();s.team.Add(new Creature(1,8){lineage=4});s.journey.hair=3;s.journey.egg=5;
+        var s=new Save();s.team.Add(new Creature(1,8){lineage=4});s.journey.hair=3;s.journey.egg=5;s.journey.album.Add(new Study{id=111,frame=7,rare=true});
         var copy=DecodeSave(JsonUtility.ToJson(s));
         var legacy=DecodeSave("{\"team\":[{\"SpeciesId\":0,\"Level\":3,\"HP\":9}]}");
-        return copy!=null&&copy.team[0].lineage==4&&copy.journey.hair==3&&copy.journey.egg==5&&
+        return copy!=null&&copy.team[0].lineage==4&&copy.journey.hair==3&&copy.journey.egg==5&&copy.journey.album.Count==1&&copy.journey.album[0].rare&&
             legacy!=null&&legacy.journey!=null&&legacy.team[0].HP==9&&DecodeSave("{}")==null&&DecodeSave("{")==null;
     }
 #endif
