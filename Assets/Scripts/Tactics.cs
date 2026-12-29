@@ -53,7 +53,7 @@ namespace Entermon {
             int drain=Mathf.Min(a.MaxHP-a.HP,Mathf.Max(1,hitValue/3));
             a.HP+=drain;if(drain>0)message+=" Вампир +"+drain+" HP. ";
         }
-        message+=(player?"":"  Ответ • ")+Tactics.Name(a,slot)+(critical?" КРИТ":"")+" −"+hitValue+(block?" (щит)":"");
+        message+=(player?(message.Length>0?" ":""):"  Ответ • ")+Tactics.Name(a,slot)+(critical?" КРИТ":"")+" −"+hitValue+(block?" (щит)":"");
         if(slot==2){
             int heal=0;
             switch(element){
@@ -123,7 +123,7 @@ namespace Entermon {
         ScriptLine(new Rect(350,57,260,27),SkyName+"   •   "+(enemyWard?"Щит противника":Rules.ElementName(Ally.Data.Type)+" ×"+match.ToString("0.##")),15,"b8e4ed",true,true);
         float t=(Time.unscaledTime-hitTime)/.47f;
         if(t<0||t>=1)return;
-        float x=hitSide==1?747:218,y=223-49*t;
+        float x=hitSide==1?747:218;
         Color tint=hitColor;tint.a=1-t;
         if(detail>0){
             int count=effectSlot==3?24:12;
@@ -134,8 +134,11 @@ namespace Entermon {
             }
         }
         string hit=(critical?"КРИТ  ":"")+"−"+hitValue;
-        impactStyle.normal.textColor=Color.black;GUI.Label(new Rect(381,y+2,200,40),hit,impactStyle);
-        impactStyle.normal.textColor=critical?Art.C("ffdc77"):Color.white;GUI.Label(new Rect(380,y,200,40),hit,impactStyle);
+        // Keep the number on the target side, clear of the sprite and status bar.
+        float left=x+(hitSide==1?-147:147)-100;
+        float top=174-46*t;
+        impactStyle.normal.textColor=Color.black;GUI.Label(new Rect(left+1,top+2,200,40),hit,impactStyle);
+        impactStyle.normal.textColor=critical?Art.C("ffdc77"):Color.white;GUI.Label(new Rect(left,top,200,40),hit,impactStyle);
     }
     void CommandBar(){
         bool ready=!(pendingReply||pendingWin||pendingKnockout)&&Time.unscaledTime>=inputReady;
@@ -157,13 +160,13 @@ namespace Entermon {
         GUI.enabled=ready;
         if(BattleBtn(21,481,154,45,Charm(3)?"Щит  +5":"Щит  +3",11)){
             message="";if(!PlayerStatus())return;
-            guard=true;braceStart=Time.unscaledTime;braceUntil=braceStart+.55f;Ally.Energy=Mathf.Min(10,Ally.Energy+(Charm(3)?5:3));message="Защита.";EnemyTurn();return;
+            guard=true;braceStart=Time.unscaledTime;braceUntil=braceStart+.55f;Ally.Energy=Mathf.Min(10,Ally.Energy+(Charm(3)?5:3));message+=" Защита.";EnemyTurn();return;
         }
         GUI.enabled=ready&&data.tonics>0&&Ally.HP<Ally.MaxHP;
         if(BattleBtn(179,481,154,45,"Лечение · "+data.tonics,10)){
             message="";if(!PlayerStatus())return;
             usedMedicine=true;data.tonics--;drinkUntil=Time.unscaledTime+.65f;int hp=Mathf.Min(25,Ally.MaxHP-Ally.HP);
-            Ally.HP+=hp;message="Лечение +"+hp+" HP.";EnemyTurn();return;
+            Ally.HP+=hp;message+=" Лечение +"+hp+" HP.";EnemyTurn();return;
         }
         GUI.enabled=ready&&AvailablePartners(out _)>0;
         if(Btn(337,481,154,45,"Смена")){replyOnSwitch=chooseSwitch=true;return;}
