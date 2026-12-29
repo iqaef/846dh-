@@ -46,11 +46,11 @@ namespace Entermon {
     bool Alpha(int x,int y)=>(x*17+y*11+data.zone)%13==0;
     bool Family(int x,int y)=>(x+y*5+data.zone)%4==0;
     bool HasNest(int x,int y)=>Family(x,y)&&WildAt(x,y)>=0&&J.nestDay!=1+data.worldSteps/240;
-    bool CollectNest(){
+    bool CollectNest(bool shared){
         if(J.egg!=0)return false;
         for(int y=data.y-1;y<=data.y+1;y++)for(int x=data.x-1;x<=data.x+1;x++){
             if(!Near(x,y)||!HasNest(x,y))continue;
-            if(Btn(725,302,219,54,"Взять яйцо")){
+            if(Btn(725,shared?240:302,219,54,"Взять яйцо")){
                 J.egg=WildAt(x,y)+1;J.due=data.worldSteps+60;J.rareEgg=Alpha(x,y);J.genes=J.rareEgg?6:2;
                 J.nestDay=1+data.worldSteps/240;message="Яйцо в инкубаторе. Осталось 60 шагов.";Persist();
             }

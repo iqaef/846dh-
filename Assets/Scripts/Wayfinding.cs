@@ -86,11 +86,14 @@ namespace Entermon {
             if(Btn(725,302,219,54,TrackStage==2?"Наблюдать":"Изучить след"))ReadSign();
             return;
         }
-        if(!walking&&World.Outside(data.zone)&&CollectNest())return;
-        if(!walking&&World.Outside(data.zone)&&Meet(true)){
-            if(Btn(725,302,219,54,"Наблюдать"))Meet();
+        var nearby=walking?null:NearbyAnimal(false,Vector2.zero);
+        bool nest=!walking&&World.Outside(data.zone)&&CollectNest(nearby!=null);
+        if(nearby!=null){
+            string kind=Alpha(nearby.home.x,nearby.home.y)?"Альфа":"Наблюдать";
+            if(Btn(725,302,219,54,kind+"\n"+Rules.Dex[nearby.id].Name))Meet(nearby);
             return;
         }
+        if(nest)return;
         if(walking)action="Остановиться  •  "+(path.Count-waypoint);
         else if(Near(cache.x,cache.y)&&(J.caves&flag)==0){dig=(J.caches&flag)==0;enter=!dig;action=dig?"Раскопать тайник":"Войти в грот";}
         else if(Storm&&J.raidDay!=Almanac.NightId(data.worldSteps))action="Страж бури";

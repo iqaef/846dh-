@@ -24,19 +24,40 @@ namespace Entermon {
         VillageFriend(x,y,data.zone==0?2:data.zone==5?3:0);
         GUI.DrawTexture(new Rect(x+10,y-39+2*Mathf.Sin(Time.unscaledTime*3),19,19),icons[5]);
     }
-    bool Meet(bool previewOnly=false){
-        if(habitatMap!=map)return false;
+    Animal NearbyAnimal(bool tapping,Vector2 point,float zoom=1,float pan=0){
+        if(habitatMap!=map||!World.Outside(data.zone))return null;
+        Animal chosen=null;
+        float best=float.MaxValue;
         foreach(var a in herd){
-            int x=a.home.x,y=a.home.y,id=a.id;
-            if(WildAt(x,y)<0||!Near(Mathf.RoundToInt(a.pos.x),Mathf.RoundToInt(a.pos.y)))continue;
-            if(previewOnly)return true;
-            wildRest[Nest(x,y)]=data.worldSteps+24;
-            var c=World.Encounter(data.zone,x,Night);c.SpeciesId=id;if(Alpha(x,y)){c.Level=Mathf.Min(50,c.Level+3);c.lineage=6;}c.Heal();Observe(c,false);
-            string nature=a.nature==2?"Пугливый":a.nature==1?"Охотник":"Спокойный";
-            observation=(Alpha(x,y)?"Альфа · ":"")+nature+" · "+(alreadyDrawn?"Можно угостить ягодой.":"Сделайте зарисовку в золотой зоне.");
-            return true;
+            if(!Near(Mathf.RoundToInt(a.pos.x),Mathf.RoundToInt(a.pos.y))||WildAt(a.home.x,a.home.y)<0)continue;
+            float size=Alpha(a.home.x,a.home.y)?52:38;
+            Vector2 center=(a.pos-cameraOrigin)*38+new Vector2(19,33-size*.5f);
+            float score=tapping?(center*zoom-new Vector2(0,pan)-point).sqrMagnitude:
+                (a.pos-new Vector2(data.x,data.y)).sqrMagnitude;
+            float radius=(size*.5f+6)*zoom;
+            if(tapping&&score>radius*radius)continue;
+            if(score<=best){chosen=a;best=score;}
         }
-        return false;
+        return chosen;
+    }
+    void TapAnimal(float zoom,float pan){
+        var e=Event.current;
+        if(e.type!=EventType.MouseDown||mode!=Mode.Explore||walking||pad||conversation||chartOpen)return;
+        var point=e.mousePosition;
+        if(point.y<76||point.y>=501||point.x<210&&point.y>=320||point.x>=720&&point.y>=294)return;
+        var selected=NearbyAnimal(true,point,zoom,pan);
+        if(selected==null)return;
+        e.Use();Meet(selected);
+    }
+    bool Meet(Animal selected=null){
+        var a=selected??NearbyAnimal(false,Vector2.zero);
+        if(a==null)return false;
+        int x=a.home.x,y=a.home.y,id=a.id;
+        wildRest[Nest(x,y)]=data.worldSteps+24;
+        var c=World.Encounter(data.zone,x,Night);c.SpeciesId=id;if(Alpha(x,y)){c.Level=Mathf.Min(50,c.Level+3);c.lineage=6;}c.Heal();Observe(c,false);
+        string nature=a.nature==2?"Пугливый":a.nature==1?"Охотник":"Спокойный";
+        observation=(Alpha(x,y)?"Альфа · ":"")+nature+" · "+(alreadyDrawn?"Можно угостить ягодой.":"Сделайте зарисовку в золотой зоне.");
+        return true;
     }
     void RaidResult(bool win){
         raid=false;mode=Mode.Explore;audioSystem.SetBattle(false);

@@ -275,7 +275,7 @@ public sealed partial class Game : MonoBehaviour {
  CancelWalk();bool speaking=((data.zone==0||data.zone==3)&&Near(9,6))||(data.zone==2&&Near(8,3));
  Interact();
  if(speaking&&mode==Mode.Explore){conversation=true;dx=dy=0;}
- }if(Btn(724,439,104,55,"Отряд")){CancelWalk();mode=Mode.Dex;}if(Btn(834,439,110,55,"Журнал")){CancelWalk();mode=Mode.Journal;}GUI.color=controls;Ribbon(new Rect(12,501,932,35));ScriptLine(new Rect(24,503,906,31),message,17,"fff1cb");GUI.enabled=true;float fade=1-Mathf.Clamp01((Time.unscaledTime-transitionAt)/.6f);if(fade>0){Fill(new Rect(0,0,960,540),new Color(.04f,.08f,.13f,fade));GUI.Label(new Rect(30,245,900,50),region,title);}return;}
+ }if(Btn(724,439,104,55,"Отряд")){CancelWalk();mode=Mode.Dex;}if(Btn(834,439,110,55,"Журнал")){CancelWalk();mode=Mode.Journal;}GUI.color=controls;if(!transitioning)TapAnimal(zoom,pan);Ribbon(new Rect(12,501,932,35));ScriptLine(new Rect(24,503,906,31),message,17,"fff1cb");GUI.enabled=true;float fade=1-Mathf.Clamp01((Time.unscaledTime-transitionAt)/.6f);if(fade>0){Fill(new Rect(0,0,960,540),new Color(.04f,.08f,.13f,fade));GUI.Label(new Rect(30,245,900,50),region,title);}return;}
  if(mode==Mode.Shop){Market();return;}
  if(mode==Mode.LeaguePage){LeaguePage();return;}
  if(mode==Mode.Adventure){JourneyPage();return;}
