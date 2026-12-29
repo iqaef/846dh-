@@ -42,9 +42,27 @@ namespace Entermon {
         var p=path[waypoint++];
         int x=p.x-data.x,y=p.y-data.y;
         if(Mathf.Abs(x)+Mathf.Abs(y)!=1){CancelWalk();return;}
+        long previousHarvest=Pack.harvested;int previousDay=Pack.day;
         Move(x,y);nextMove=Time.unscaledTime+(Mounted?.105f:.15f);
         if(mode!=Mode.Explore||data.x!=p.x||data.y!=p.y){CancelWalk();return;}
-        if(waypoint==path.Count){CancelWalk();message="На месте. Осмотритесь вокруг.";Persist();}
+        if(waypoint==path.Count){
+            CancelWalk();
+            if(previousHarvest==Pack.harvested&&previousDay==Pack.day)message="На месте. Осмотритесь вокруг.";
+            Persist();
+        }
+    }
+    void PlanMaterial(int material){
+        if(!Pack.Available(data.zone,material,data.worldSteps)){
+            CancelWalk();chartHint=Workshop.Materials[material]+" уже собрано. Обновление через "+(240-data.worldSteps%240)+" шагов.";
+            return;
+        }
+        var site=Workshop.Site(data.zone,material);
+        PlanWalk(site);
+        if(path==null)return;
+        if(path.Count==0){
+            Harvest();chartHint=message;return;
+        }
+        chartHint=Workshop.Materials[material]+"  +"+(3-material)+"   •   В запасе "+Pack.Stock(material)+"   •   Шагов "+path.Count;
     }
     void ChartTravel(Rect area){
         var e=Event.current;
@@ -53,7 +71,7 @@ namespace Entermon {
             float y=(e.mousePosition.y-area.y)*MapH/area.height;
             PlanWalk(new Vector2Int((int)x,(int)y));e.Use();
         }
-        ScriptLine(new Rect(41,63,512,38),chartHint,18,"ffe6a9",true,true);
+        ScriptLine(new Rect(41,56,512,34),chartHint,18,"ffe6a9",true,true);
         if(Btn(590,454,149,52,path!=null&&path.Count>0?"Идти":"К тайнику")){
             if(path!=null&&path.Count>0){chartOpen=false;walking=true;dx=dy=0;}
             else PlanWalk(Journey.Cache(map,data.zone));

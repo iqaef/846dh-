@@ -195,13 +195,14 @@ namespace Entermon {
         string[] labels={"Выход","Житель","Цель","Сундук","Лечение","Лавка"};
         string[] hues={"55edfa","ffdb70","fc8ac2","b3bdc7","9ef697","f2a779"};
         for(int i=0;i<6;i++){
-            int u=594+153*(i%2),v=334+31*(i/2);
+            int u=594+153*(i%2),v=326+25*(i/2);
             Fill(new Rect(u,v+8,12,12),Art.C(hues[i]));Text(u+19,v,130,30,labels[i]);
         }
         for(int i=0;i<3;i++){
             int left=592+i*108;
-            Fill(new Rect(left,433,10,10),Art.C(mineralColors[i]));
-            Text(left+14,424,96,26,Workshop.Materials[i]);
+            bool available=Pack.Available(data.zone,i,data.worldSteps);
+            if(Btn(left,405,104,46,Workshop.Materials[i]+(available?"":" ✓")))PlanMaterial(i);
+            Fill(new Rect(left+18,442,68,2),Art.C(available?mineralColors[i]:"74878c"));
         }
         if(Btn(746,454,166,52,"Закрыть")||(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape)){CancelWalk();chartOpen=false;}
         return true;
