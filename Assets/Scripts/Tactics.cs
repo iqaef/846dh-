@@ -174,8 +174,10 @@ namespace Entermon {
         }
         GUI.enabled=ready&&!bossBattle;
         if(Btn(495,481,154,45,"Убежать")){mode=Mode.Explore;audioSystem.SetBattle(false);message="Вы покинули бой.";Persist();return;}
-        GUI.enabled=ready&&!bossBattle&&data.capsules>0;
-        if(BattleBtn(655,428,282,98,arenaStage>=0?"Бой лиги · поимка закрыта":bossBattle?"Страж не приручается":"Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules,9))Capture();
+        string blocked=CaptureBlock();
+        GUI.enabled=ready&&blocked==null;
+        string label=blocked??("Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules);
+        if(BattleBtn(655,428,282,98,label,9))Capture();
         GUI.enabled=true;
     }
  }
