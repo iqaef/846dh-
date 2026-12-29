@@ -111,6 +111,8 @@ public sealed partial class Game : MonoBehaviour {
       }else if(outdoor&&k==0&&seed<8){int decor=seed<4?0:seed<7?1:2;GUI.DrawTexture(new Rect(x*38+5,y*38+7,27,27),snow==0&&seed%3==0?(items[8+decor]??decorations[snow,decor,v]):decorations[snow,decor,v]);}
       if(k==3&&seed<3){float drift=Mathf.Sin(Time.unscaledTime*1.5f+wx+wy)*2;GUI.DrawTexture(new Rect(x*38+7+drift,y*38+8,26,26),decorations[0,3,(wx+wy)%4]);}
       if(k==3&&detail>0){
+          if(outdoor&&weather==1&&seed%3==0)
+              RainRing(tileRect.x+11+seed%17,tileRect.y+10+(wx*7+wy*3)%18,wx*31+wy*17,24);
           if(outdoor&&seed<4&&(weather==1||data.worldSteps%120<28||data.zone==6)){
               float drift=13*Mathf.Sin(Time.unscaledTime*.54f+wx);
               DrawGlow(new Rect(x*38-50+drift,y*38-13,134,40),new Color(.72f,.94f,1,.26f));
@@ -124,6 +126,7 @@ public sealed partial class Game : MonoBehaviour {
         float offset=sun?Mathf.Cos(data.worldSteps%240*Mathf.PI/120f)*15:0;
         GUI.DrawTexture(new Rect(px-31+offset,py-10,62,shadowLength),sun?longShadow:shortShadow);}}
    for(int wy=minY;wy<=maxY;wy++){
+      DrawSupplies(ox,oy,wy);
       if(outdoor)HerdRow(wy,ox,oy);
       if(outdoor&&wy==Resident.y)DrawResident(ox,oy);if(outdoor&&wy==Guest.y)DrawGuest(ox,oy);
       if(!heroDrawn&&pos.y<wy){DrawHero(pos,ox,oy,frame);heroDrawn=true;}
@@ -148,7 +151,7 @@ public sealed partial class Game : MonoBehaviour {
         if(data.zone==5&&wx==12&&wy==5)Mill(spriteRect.xMax-10,spriteRect.yMax-26);if(k==9&&Mathf.Abs(data.x-wx)+Mathf.Abs(data.y-wy)<=2){float markerY=(wy-oy)*38+39-h+Mathf.Sin(Time.unscaledTime*3)*2;GUI.DrawTexture(new Rect((wx-ox)*38+10,markerY,18,18),icons[5]);}
       }
    }
-   DrawSupplies(ox,oy);if(!heroDrawn)DrawHero(pos,ox,oy,frame);GUI.DrawTexture(new Rect(0,0,722,456),lightMask);
+   if(!heroDrawn)DrawHero(pos,ox,oy,frame);GUI.DrawTexture(new Rect(0,0,722,456),lightMask);
    if(outdoor&&!Night){for(int i=0;i<12;i++){float px=(i*89+Time.unscaledTime*4)%722,py=(i*43+Mathf.Sin(Time.unscaledTime+i)*7+456)%456;Fill(new Rect(px,py,2,2),new Color(1f,.89f,.55f,.5f));}}
    if(outdoor&&Night){for(int i=0;i<18;i++){float px=(i*127+Mathf.Sin(Time.unscaledTime+i)*12+722)%722,py=(i*59+Mathf.Cos(Time.unscaledTime*.8f+i)*9+456)%456;DrawGlow(new Rect(px-10,py-10,20,20),new Color(.75f,1f,.4f,.55f+Mathf.Sin(Time.unscaledTime*2+i)*.3f));}}GUI.EndGroup();
  }

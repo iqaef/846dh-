@@ -61,26 +61,23 @@ namespace Entermon {
             audioSystem.Play(3);Persist();return;
         }
     }
-    void DrawSupplies(float ox,float oy){
+    void DrawSupplies(float ox,float oy,int row){
         for(int m=0;m<3;m++){
             if(!Pack.Available(data.zone,m,data.worldSteps))continue;
             var p=Workshop.Site(data.zone,m);
+            if(p.y!=row)continue;
             float x=(p.x-ox)*38+19,y=(p.y-oy)*38+18;
             if(x< -22||y< -22||x>744||y>478)continue;
             Color color=Art.C(mineralColors[m]);
             GUI.DrawTexture(new Rect(x-15,y+9,30,10),shortShadow);
-            y+=2*Mathf.Sin(Time.unscaledTime*3+m);
-            DrawGlow(new Rect(x-27,y-27,54,54),color);
-            for(int i=-2;i<=2;i++){
-                float half=(3-Mathf.Abs(i))*3;
-                Fill(new Rect(x-half-1,y+i*4-1,2*half+2,6),Art.C("253844"));
-            }
-            for(int i=-2;i<=2;i++){
-                float half=(3-Mathf.Abs(i))*3;
-                Fill(new Rect(x-half,y+i*4,2*half,4),color);
-                Fill(new Rect(x,y+i*4,half,4),new Color(.05f,.1f,.2f,.32f));
-            }
-            Fill(new Rect(x-4,y-4,4,4),Color.white);
+            float pulse=detail==0?.5f:.5f+.5f*Mathf.Sin(Time.unscaledTime*3+m);
+            color.a=.38f+.25f*pulse;
+            DrawGlow(new Rect(x-25,y-24,50,48),color);
+            GroveSprite(m==0?13:m==1?8:14,new Rect(x-16,y-14,32,29));
+            float star=2+3*pulse;
+            float sx=x+7,sy=y-11-3*pulse;
+            Fill(new Rect(sx-star,sy-1,2*star,2),Color.white);
+            Fill(new Rect(sx-1,sy-star,2,2*star),Color.white);
         }
     }
     void WorkshopPage(){

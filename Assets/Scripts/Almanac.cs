@@ -91,10 +91,39 @@ namespace Entermon {
         }
         GUI.EndGroup();
     }
+    Texture2D rainHalo;
+    void RainRing(float x,float y,int seed,float span){
+        float age=Mathf.Repeat(Time.unscaledTime*(1.1f+.08f*(seed%5))+seed*.317f,1);
+        if(age>.78f)return;
+        if(!rainHalo){
+            rainHalo=new Texture2D(48,20,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
+            for(int j=0;j<20;j++)for(int i=0;i<48;i++){
+                float u=(i-23.5f)/22,v=(j-9.5f)/8;
+                float edge=Mathf.Abs(u*u+v*v-1);
+                rainHalo.SetPixel(i,j,new Color(.82f,.96f,1,Mathf.Clamp01(1-edge*4)));
+            }
+            rainHalo.Apply(false,true);
+        }
+        float q=age/.78f,w=span*(.16f+.84f*q);
+        Color old=GUI.color;
+        GUI.color=new Color(1,1,1,.84f*(1-q));
+        GUI.DrawTexture(new Rect(x-w*.5f,y-w*.19f,w,w*.38f),rainHalo);
+        GUI.color=old;
+        if(q<.32f){
+            float d=q*12;
+            Color spray=new Color(.83f,.95f,1,.78f-2*q);
+            Fill(new Rect(x-d,y-2-d,1.5f,2),spray);
+            Fill(new Rect(x+d,y-1-d,1.5f,2),spray);
+        }
+    }
     void ArenaWeather(){
         if(detail==0||!World.Outside(data.zone))return;
         GUI.BeginGroup(new Rect(0,0,960,365));
         if(Night)Fill(new Rect(0,0,960,365),new Color(.03f,.06f,.23f,.22f));
+        if(weather==1){
+            Fill(new Rect(0,0,960,365),new Color(.06f,.16f,.29f,.13f));
+            for(int i=0;i<detail*9;i++)RainRing(24+i*127%906,241+i*53%117,i,16+i%13);
+        }
         if(weather!=0){
             bool snow=weather==2;
             for(int i=0;i<detail*15;i++){
