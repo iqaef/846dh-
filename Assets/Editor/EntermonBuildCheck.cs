@@ -9,6 +9,8 @@ namespace Entermon {
         public int callbackOrder => -100;
         public void OnPreprocessBuild(BuildReport report) { Validate(); ValidateArt(); PlayerSettings.productName="ENTERMON"; }
         static void ValidateArt(){
+            if(!System.IO.File.Exists("Assets/Resources/Expedition/Controls.png"))
+                throw new BuildFailedException("Missing action icons");
             if(!System.IO.File.Exists("Assets/Resources/Expedition/Woodland.png"))
                 throw new BuildFailedException("Missing woodland sprite atlas");
             if(!System.IO.File.Exists("Assets/Resources/Expedition/Fieldbook.png")||

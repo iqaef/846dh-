@@ -2,7 +2,6 @@ using UnityEngine;
 namespace Entermon {
  public sealed partial class Game {
     Texture2D sunrise,menuShade;
-    readonly Texture2D[] menuKeys=new Texture2D[2];
     bool journalSettings;
     float greetUntil;
     int greeting=-1;
@@ -31,28 +30,6 @@ namespace Entermon {
             DrawGlow(new Rect(x-7,y-7,16,16),new Color(1,.75f,.2f,.43f*light));
             Fill(new Rect(x,y,2,2),new Color(1,.96f,.6f,light));
         }
-    }
-    Texture2D KeyArt(bool gold){
-        int n=gold?1:0;
-        if(menuKeys[n])return menuKeys[n];
-        var tex=new Texture2D(320,56,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
-        Color top=Art.C(gold?"ffecad":"204653"),bottom=Art.C(gold?"e6a14e":"0b2333");
-        Color trim=Art.C(gold?"fff3c6":"668b8e");
-        for(int y=0;y<56;y++)for(int x=0;x<320;x++){
-            int a=Mathf.Min(x,319-x),b=Mathf.Min(y,55-y);
-            int edge=Mathf.Min(Mathf.Min(a,b),a+b-8);
-            Color c=Color.Lerp(bottom,top,y/55f);
-            if(edge<0)c=Color.clear;
-            else if(edge==0)c=trim;
-            else if(edge==2&&gold)c=Art.C("bb7839");
-            tex.SetPixel(x,y,c);
-        }
-        tex.Apply(false,true);return menuKeys[n]=tex;
-    }
-    bool MenuKey(Rect r,string caption,bool gold=false){
-        GUI.DrawTexture(r,KeyArt(gold));
-        ScriptLine(new Rect(r.x+9,r.y+1,r.width-18,r.height-2),caption,gold?21:17,gold?"35251f":"e2f2ef",true,true);
-        return GUI.Button(r,GUIContent.none,GUIStyle.none);
     }
     void WelcomePet(int id,float x,float feet,float size,bool rare,bool faceRight){
         float t=Time.unscaledTime;

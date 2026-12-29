@@ -44,7 +44,7 @@ namespace Entermon {
         var e=Event.current;
         if(e.type!=EventType.MouseDown||mode!=Mode.Explore||walking||pad||conversation||chartOpen)return;
         var point=e.mousePosition;
-        if(point.y<76||point.y>=501||point.x<210&&point.y>=320||point.x>=720&&point.y>=294)return;
+        if(point.y<76||point.y>=501||point.x<210&&point.y>=320||point.x>=720&&point.y>=294||point.x>=686&&point.y>=439)return;
         var selected=NearbyAnimal(true,point,zoom,pan);
         if(selected==null)return;
         e.Use();Meet(selected);

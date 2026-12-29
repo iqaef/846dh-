@@ -67,12 +67,13 @@ namespace Entermon {
         HudText(rx+10,13,226,region+"  "+data.x+", "+data.y);
         ScriptLine(new Rect(rx+10,35,221,17),ClockLabel+" · "+SkyName,14,"afdcd7");
         ScriptLine(new Rect(rx+10,52,224,18),"Монеты "+data.coins+"    Капсулы "+data.capsules,14,"ffdc99");
-        Stick();
         Color old=GUI.color;GUI.color=new Color(1,1,1,data.x-cameraOrigin.x<4.5f&&data.y-cameraOrigin.y>7?.30f:.78f);
+        GUI.DrawTexture(new Rect(12,317,192,192),rose);
         Direction(new Rect(77,330,62,55),"▲",0,-1);
         Direction(new Rect(13,386,62,55),"◀",-1,0);
         Direction(new Rect(141,386,62,55),"▶",1,0);
         Direction(new Rect(77,442,62,55),"▼",0,1);
+        Stick();
         GUI.color=old;
     }
     void Impact(float p){

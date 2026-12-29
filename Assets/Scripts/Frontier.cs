@@ -17,7 +17,7 @@ namespace Entermon {
             Ribbon(new Rect(23,274,172,40));
             ScriptLine(new Rect(29,276,160,36),"Тихий шаг",16,"afeace",true,true);
         }
-        GUI.DrawTexture(new Rect(96+axis.x*40,401+axis.y*40,24,24),icons[5]);
+        KeyGlyph(new Rect(82+axis.x*38,387+axis.y*38,52,52),0);
     }
     void Slide(int i,float d){
         if(d==0||mode!=Mode.Explore||!pad)return;

@@ -36,55 +36,33 @@ namespace Entermon {
         }
         t.Apply(false,true);return t;
     }
-    internal static Texture2D Enamel(Color tint,bool down=false){
-        var t=Tex(72,48);
-        var ink=C("081820");var brass=C("b27939");var gold=C("ffe3a2");
-        for(int y=0;y<48;y++)for(int x=0;x<72;x++){
-            int v=y-(down?3:0),dx=Mathf.Min(x,71-x),dy=Mathf.Min(v,46-v);
-            int d=Mathf.Min(Mathf.Min(dx,dy),dx+dy-9);
+    internal static Texture2D WindRose(){
+        var t=Tex(192,192);
+        Color brass=C("dfb768"),ink=C("091a2b"),teal=C("1b6370");
+        for(int y=0;y<192;y++)for(int x=0;x<192;x++){
+            float u=x-96,v=y-96,d=Mathf.Sqrt(u*u+v*v);
+            float a=Mathf.Atan2(v,u);
             Color c=Color.clear;
-            if(d>=0){
-                c=ink;int top=down?43:42;
-                int b=Mathf.Min(dx,Mathf.Min(v,top-v));
-                b=Mathf.Min(b,dx+Mathf.Min(v,top-v)-9);
-                if(b<0&&dx>3)c=C("4d3224");
-                if(b==1||b==2)c=Color.Lerp(gold,brass,v/37f);
-                if(b==3)c=C("433126");
-                if(b>=4){
-                    float shine=Mathf.Clamp01(1-v/43f);
-                    c=Color.Lerp(ink,tint,down?.51f:.6f+.37f*shine);
-                    if(!down&&v<20)c=Color.Lerp(c,C("a9fff1"),.07f);
-                    if(b==4)c=Color.Lerp(c,v<18?gold:ink,down?.4f:.34f);
-                    if(b==5&&v==5)c=Color.Lerp(c,Color.white,.22f);
-                }
-                if(b==0)c=ink;
+            if(d<=88){
+                c=Color.Lerp(ink,teal,.3f+.22f*Mathf.Cos(a*4));c.a=.81f;
+                if(d>85||d<38)c=ink;
+                if(d>82&&d<=85||d>37&&d<39)c=brass;
+                if(d>73&&d<80&&Mathf.Cos(a*32)>.90f)c=brass;
+                if(d>40&&d<74&&Mathf.Cos(a*4)<-.995f)c=teal;
             }
             P(t,x,y,c);
-        }
-        foreach(int x in new[]{8,63})foreach(int y in new[]{8,34}){
-            int v=y+(down?3:0);
-            E(t,x,v,3,3,ink);E(t,x,v,2,2,brass);P(t,x-1,v-1,gold);P(t,x,v,gold);
         }
         return Done(t);
     }
     internal static Texture2D CompassKey(int direction,bool held){
-        var t=Tex(64,64);R(t,0,0,64,64,Color.clear);
-        int y=held?33:29;
-        E(t,32,34,29,29,C("081a23"));E(t,32,33,27,28,C("6d4326"));
-        E(t,32,y,29,29,C("0c2229"));E(t,32,y,27,27,C("d59449"));
-        E(t,32,y-1,26,26,C("ffe2a0"));E(t,32,y,24,24,C("102931"));
-        E(t,32,y,22,22,C(held?"187d70":"265063"));E(t,32,y-4,19,16,C(held?"1f9a7e":"306577"));
-        for(int j=-12;j<=12;j++){
-            int a=Mathf.Abs(j)-8;
-            int px=32+(direction<2?j:direction==2?a:-a);
-            int py=y+(direction>=2?j:direction==0?a:-a);
-            R(t,px-2,py-2,5,8,C("102532"));
-        }
-        for(int j=-12;j<=12;j++){
-            int a=Mathf.Abs(j)-8;
-            int px=32+(direction<2?j:direction==2?a:-a);
-            int py=y+(direction>=2?j:direction==0?a:-a);
-            R(t,px-2,py-3,5,6,C(held?"ffffff":"ffedbd"));
+        var t=Tex(56,56);R(t,0,0,56,56,Color.clear);
+        Color sun=C(held?"ffffff":"fff4be"),edge=C(held?"7aefff":"cf8d3e");
+        for(int i=-16;i<=16;i++)for(int j=0;j<=22;j++){
+            int side=Mathf.Abs(i);
+            if(j<side||j>13+side/2)continue;
+            int px=28+(direction<2?i:direction==2?j-11:11-j);
+            int py=28+(direction>=2?i:direction==0?j-11:11-j);
+            P(t,px,py,j==side||i<0?sun:edge);
         }
         return Done(t);
     }
@@ -92,9 +70,10 @@ namespace Entermon {
  public sealed partial class Game {
     Texture2D[,,,] reeds=new Texture2D[2,4,9,2];
     Texture2D[,] compass=new Texture2D[4,2];
-    Texture2D panorama;
+    Texture2D panorama,rose;
     int loadedStage=-1;
     void InitFieldArt(){
+        rose=Visuals.WindRose();
         for(int i=0;i<4;i++)for(int h=0;h<2;h++)compass[i,h]=Visuals.CompassKey(i,h==1);
     }
     void GrassAt(int x,int y,float ox,float oy,Vector2 hero,int snow,bool front){
