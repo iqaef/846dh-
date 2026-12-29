@@ -165,8 +165,8 @@ namespace Entermon {
             usedMedicine=true;data.tonics--;drinkUntil=Time.unscaledTime+.65f;int hp=Mathf.Min(25,Ally.MaxHP-Ally.HP);
             Ally.HP+=hp;message="Лечение +"+hp+" HP.";EnemyTurn();return;
         }
-        GUI.enabled=ready&&data.team.Count>1;
-        if(Btn(337,481,154,45,"Смена")){chooseSwitch=true;return;}
+        GUI.enabled=ready&&AvailablePartners(out _)>0;
+        if(Btn(337,481,154,45,"Смена")){replyOnSwitch=chooseSwitch=true;return;}
         if(passFight){
             GUI.enabled=ready;
             if(Btn(495,481,154,45,"Стойки"))tacticsOpen=true;
