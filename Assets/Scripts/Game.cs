@@ -19,7 +19,7 @@ public sealed partial class Game : MonoBehaviour {
  bridgeDeck=Visuals.BridgeDeck();carpets=new[]{Visuals.Carpet(false),Visuals.Carpet(true)};for(int s=0;s<2;s++)foreach(int k in new[]{World.Lamp,World.Fence,World.Garden,World.Bookshelf,World.Column})sceneProps[s,k]=Visuals.SceneProp(k,s==1);
  map=World.Create(0);
  LoadJourney();
- audioSystem.SetMuted(data.muted);EnsureLandscape();UpdateWeather();
+ data.muted=PlayerPrefs.GetInt("entermon.muted",data.muted?1:0)!=0;audioSystem.SetMuted(data.muted);EnsureLandscape();UpdateWeather();
  }
  int MapW=>map.GetLength(0);
  int MapH=>map.GetLength(1);
@@ -289,7 +289,7 @@ public sealed partial class Game : MonoBehaviour {
  if(Btn(643,154,260,64,Circuit.champion?"Лига • Чемпион":"Лига арен • "+Circuit.Count+"/8")){
      arenaReport="";arenaChoice=Circuit.Count==8?8:data.zone>=8?0:data.zone;mode=Mode.LeaguePage;return;
  }
- Portrait(Ally,new Rect(51,80,62,62));if(Btn(680,62,254,48,"Графика · "+profiles[detail])){home=settings=true;return;}GUI.Label(new Rect(30,75,620,50),"Журнал экспедиции",title);ScriptLine(new Rect(60,133,558,110),"Регион: "+region+"\nПобеды: "+data.wins+" · Поймано: "+data.catches+"\n"+(data.quest==0?"Поговорите с Мирой у восточной тропы.":data.rewardClaimed?"Задание Миры выполнено.":"Задание Миры: поймать двух существ ("+data.catches+"/2)."),17,"e5eee2");Text(60,314,567,106,data.northBoss?Story.Objective(data.zone):data.bossDefeated?"Глава II: северный путь через южные ворота долины.":data.rewardClaimed?"Глава I: победите стража Кристальных руин.":"Глава I: первые спутники.");if(Btn(590,430,300,60,data.muted?"Звук: выкл.":"Звук: вкл.")){data.muted=!data.muted;audioSystem.SetMuted(data.muted);Persist();}if(Btn(300,430,260,60,"Бестиарий")){mode=Mode.Catalog;catalogPage=0;}if(Btn(60,430,200,60,"Назад"))mode=Mode.Explore;return;}
+ Portrait(Ally,new Rect(51,80,62,62));if(Btn(680,62,254,48,"Настройки")){journalSettings=home=settings=true;return;}GUI.Label(new Rect(30,75,620,50),"Журнал экспедиции",title);ScriptLine(new Rect(60,133,558,110),"Регион: "+region+"\nПобеды: "+data.wins+" · Поймано: "+data.catches+"\n"+(data.quest==0?"Поговорите с Мирой у восточной тропы.":data.rewardClaimed?"Задание Миры выполнено.":"Задание Миры: поймать двух существ ("+data.catches+"/2)."),17,"e5eee2");Text(60,314,567,106,data.northBoss?Story.Objective(data.zone):data.bossDefeated?"Глава II: северный путь через южные ворота долины.":data.rewardClaimed?"Глава I: победите стража Кристальных руин.":"Глава I: первые спутники.");if(Btn(590,430,300,60,data.muted?"Звук: выкл.":"Звук: вкл.")){MenuSound();}if(Btn(300,430,260,60,"Бестиарий")){mode=Mode.Catalog;catalogPage=0;}if(Btn(60,430,200,60,"Назад"))mode=Mode.Explore;return;}
  if(mode==Mode.Bag){WorkshopPage();return;}
  if(mode==Mode.Catalog){SkyStage(new Rect(0,49,960,491),2);Fill(new Rect(0,49,960,491),new Color(.02f,.06f,.12f,.62f));GUI.Label(new Rect(30,55,900,45),ProgressText(),title);for(int j=0;j<6;j++){int id=catalogPage*6+j;float x=30+(j%3)*305,y=110+(j/3)*165;Panel(new Rect(x,y,290,150));bool seen=Seen(id),owned=Owned(id);if(seen){
     var tint=Visuals.ElementColor(Rules.Dex[id].Type);

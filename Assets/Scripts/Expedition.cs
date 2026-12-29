@@ -76,37 +76,6 @@ namespace Entermon {
                 default:return Night?3:data.x>=14?1:data.y>=10?2:0;
             }
         }
-        void Home(){
-            SkyStage(new Rect(-14+(detail>0?10*Mathf.Sin(Time.unscaledTime*.24f):0),-8,988,556));
-            Fill(new Rect(0,0,960,540),new Color(.02f,.06f,.15f,.34f));
-            Ribbon(new Rect(48,64,410,414));
-            ScriptLine(new Rect(60,91,386,66),"ENTERMON",48,"ffe6ab",true,true);
-            ScriptLine(new Rect(60,154,386,36),"О С К О Л К И   М И Р А",17,"a0dbca",true,true);
-            if(settings){
-                for(int i=0;i<4;i++){
-                    if(Btn(78+i%2*178,216+i/2*68,170,60,(i==detail?"• ":"")+profiles[i])){
-                        QualityLevel(i);PlayerPrefs.SetInt("entermon.graphics",i);PlayerPrefs.Save();
-                    }
-                }
-                if(Btn(78,371,348,58,"Назад"))settings=false;
-                return;
-            }
-            bool saved=data.team.Count>0;
-            Text(86,208,338,62,saved?region+" · "+Ally.Data.Name+" · Ур. "+Ally.Level:"Долина истоков");
-            if(Btn(78,282,348,66,saved?"Продолжить":"Начать путешествие")){
-                home=false;transitionAt=Time.unscaledTime;
-            }
-            if(Btn(78,362,348,60,"Графика · "+profiles[detail]))settings=true;
-            int id=saved?Ally.SpeciesId:0;
-            DrawGlow(new Rect(480,63,406,406),new Color(.74f,.99f,1,.34f));
-            GUI.DrawTexture(new Rect(520,98+5*Mathf.Sin(Time.unscaledTime*2),320,320),
-                creatureAnimation.Frame(id,CreatureAnimation.Motion.Idle,CreatureAnimation.Loop(CreatureAnimation.Motion.Idle,Time.unscaledTime,id),saved&&Ally.Rare));
-            if(saved){
-                Ribbon(new Rect(503,430,360,68));
-                Portrait(Ally,new Rect(516,435,46,46));
-                ScriptLine(new Rect(580,436,267,52),Ally.DisplayName+"  ·  Побед "+data.wins,17,"fff0d6",true);
-            }
-        }
         void BattleBackdrop(){
             float time=Time.unscaledTime;
             GUI.BeginGroup(new Rect(0,0,960,365));
