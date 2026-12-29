@@ -89,6 +89,7 @@ namespace Entermon {
         if(!stunned){
             int slot=arenaStage<0?IntentSlot():League.Choose(arenaStage,enemy,Ally,arenaTurn++,Random.value);
             ResolveMove(false,slot,before);
+            inputReady=hitTime+ImpactDuration;
         }
         guard=false;PlanEnemy();
         // Hold the defeated creature on screen until the impact has finished.
@@ -113,6 +114,7 @@ namespace Entermon {
         Fill(new Rect(x,94,322,26),Art.C("213544"));
         HudText(x+12,96,298,Effects.Name(condition)+" · "+turns);
     }
+    const float ImpactDuration=.47f;
     void BattleReadout(){
         if(impactStyle==null){
             impactStyle=new GUIStyle(title){fontSize=24};
@@ -121,7 +123,7 @@ namespace Entermon {
         float match=Rules.Multiplier(Ally.Data.Type,enemy.Data.Type);
         Ribbon(new Rect(346,12,268,78));
         ScriptLine(new Rect(350,57,260,27),SkyName+"   •   "+(enemyWard?"Щит противника":Rules.ElementName(Ally.Data.Type)+" ×"+match.ToString("0.##")),15,"b8e4ed",true,true);
-        float t=(Time.unscaledTime-hitTime)/.47f;
+        float t=(Time.unscaledTime-hitTime)/ImpactDuration;
         if(t<0||t>=1)return;
         float x=hitSide==1?747:218;
         Color tint=hitColor;tint.a=1-t;

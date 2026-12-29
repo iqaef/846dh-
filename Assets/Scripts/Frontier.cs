@@ -55,12 +55,12 @@ namespace Entermon {
         KeyGlyph(new Rect(82+axis.x*38,387+axis.y*38,52,52),0);
     }
     void Slide(int i,float d){
-        if(d==0||mode!=Mode.Explore||!pad)return;
+        if(d==0||mode!=Mode.Explore||!Steering)return;
         int s=d>0?1:-1,x=i==0?s:0,y=i==1?s:0;
 
         float a=driftPos[i]+d;
         int tx=data.x+x,ty=data.y+y;
-        if(a*s>.31f&&!World.Walkable(map[tx,ty])&&!World.Passage(map,tx,ty,x,y)){
+        if(a*s>.31f&&!World.Walkable(map[tx,ty])&&!(World.Outside(data.zone)&&World.Passage(map,tx,ty,x,y))){
             if(!CrossGate(tx,ty))driftPos[i]=.31f*s;
             return;
         }
@@ -68,7 +68,14 @@ namespace Entermon {
         int z=data.zone,b=i==0?data.x:data.y;
         Move(x,y);
         if(z!=data.zone||!pad)return;
-        driftPos[i]=(i==0?data.x:data.y)==b?.32f*s:a-s;
+        int crossed=(i==0?data.x:data.y)-b;
+        if(Mathf.Abs(crossed)>1){
+            // Finish crossing the hidden tile even if the stick is released mid-step.
+            driftPos=Vector2.zero;finishingStep=true;stride=0;
+            nextMove=moveAt+StepSeconds;
+            return;
+        }
+        driftPos[i]=crossed==0?.32f*s:a-s;
     }
     bool CrossGate(int x,int y){
         foreach(var p in World.Routes)if(p.zone==data.zone&&p.x==x&&p.y==y){

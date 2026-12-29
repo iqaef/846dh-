@@ -2,8 +2,9 @@ using UnityEngine;
 namespace Entermon {
  public sealed partial class Game {
     float TravelSpeed=>Mounted?5.2f:3.6f;
-    float StepSeconds=>1f/TravelSpeed;
-    float StepProgress=>Mathf.Clamp01((Time.unscaledTime-moveAt)*TravelSpeed);
+    float stepDistance=1;
+    float StepSeconds=>stepDistance/TravelSpeed;
+    float StepProgress=>Mathf.Clamp01((Time.unscaledTime-moveAt)/StepSeconds);
 
     // Keep a short, distance-sampled trail so a follower turns at the same corner.
     readonly Vector2[] pawTrail=new Vector2[32];
