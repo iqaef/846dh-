@@ -117,8 +117,6 @@ namespace Entermon {
         DrawFacing(area,VariantFace(c.SpeciesId,c.Rare),onLeft);
     }
     void CombatPortraits(){
-        BattlePortrait(Ally,new Rect(372,76,51,51),true);
-        BattlePortrait(enemy,new Rect(537,76,51,51),false);
         if(drinkUntil>Time.unscaledTime){
             GUI.DrawTexture(new Rect(42,233,108,108),HeroPose(3,drinkUntil-Time.unscaledTime>.35f?4:5));
             DrawGlow(new Rect(121,155,190,190),new Color(.38f,1,.62f,.72f));

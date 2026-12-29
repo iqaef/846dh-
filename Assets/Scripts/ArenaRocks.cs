@@ -7,13 +7,10 @@ namespace Entermon {
         for(int side=0;side<2;side++){
             float x=side==0?92:866;
             bool broken=(fractures&(1<<side))!=0;
-            Color baseTint=Art.C(weather==2?"b1deeb":weather==1?"406275":"846451");
-            for(int j=0;j<6;j++){
-                float h=broken?4+j%3:14+(j*17)%30;
-                float px=x+12*j-32,py=342-h+Mathf.Sin(j*7)*4;
-                Fill(new Rect(px,py,11,h),baseTint);
-                Fill(new Rect(px,py,11,3),Color.Lerp(baseTint,Color.white,.45f));
-            }
+            GUI.DrawTexture(new Rect(x-47,321,94,19),shortShadow);
+            int kind=broken?9:weather==2?14:8;
+            float height=broken?32:75;
+            GroveSprite(kind,new Rect(x-48,342-height,96,height),side==1);
         }
         if(beat<=0||beat>=1||!lastSkill)return;
         float dest=animSide==1?748:217;

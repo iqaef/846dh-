@@ -103,8 +103,12 @@ public sealed partial class Game : MonoBehaviour {
       if(k==World.Rug)GUI.DrawTexture(tileRect,carpets[data.zone==4?1:0]);
       int seed=(wx*47+wy*73+wx*wy*13)%31;
       if(k==4&&outdoor)GrassAt(wx,wy,ox,oy,pos,snow,false);
-      if(k==World.Garden)GUI.DrawTexture(new Rect(x*38-4,y*38-12,46,54),items[11]??sceneProps[snow,World.Garden]);
-      if(outdoor&&k==0&&seed<8){int decor=seed<4?0:seed<7?1:2;GUI.DrawTexture(new Rect(x*38+5,y*38+7,27,27),snow==0&&seed%3==0?(items[8+decor]??decorations[snow,decor,v]):decorations[snow,decor,v]);}
+      if(k==World.Garden&&outdoor&&snow==0){GUI.DrawTexture(new Rect(x*38-4,y*38+21,46,16),shortShadow);GroveSprite((wx+wy)%3==0?15:(wx+wy)%3==1?13:12,new Rect(x*38-2,y*38-4,42,40));}
+      else if(k==World.Garden)GUI.DrawTexture(new Rect(x*38-4,y*38-12,46,54),items[11]??sceneProps[snow,World.Garden]);
+      if(outdoor&&snow==0&&k==0&&seed<8){
+          float span=19+(wx*7+wy*3)%14;
+          GroveSprite(seed<2?9:seed==2?15:seed==3?12:13,new Rect(x*38+18-span*.5f,y*38+32-span,span,span),wx%2==0);
+      }else if(outdoor&&k==0&&seed<8){int decor=seed<4?0:seed<7?1:2;GUI.DrawTexture(new Rect(x*38+5,y*38+7,27,27),snow==0&&seed%3==0?(items[8+decor]??decorations[snow,decor,v]):decorations[snow,decor,v]);}
       if(k==3&&seed<3){float drift=Mathf.Sin(Time.unscaledTime*1.5f+wx+wy)*2;GUI.DrawTexture(new Rect(x*38+7+drift,y*38+8,26,26),decorations[0,3,(wx+wy)%4]);}
       if(k==3&&detail>0){
           if(outdoor&&seed<4&&(weather==1||data.worldSteps%120<28||data.zone==6)){
@@ -136,7 +140,9 @@ public sealed partial class Game : MonoBehaviour {
         var heroBounds=new Rect((pos.x-ox)*38+2,(pos.y-oy)*38-11,34,47);
         Color oldTint=GUI.color;
         if(heroDrawn&&(building||k==2||k==World.Column)&&spriteRect.Overlaps(heroBounds))GUI.color=new Color(oldTint.r,oldTint.g,oldTint.b,oldTint.a*(k==2?.18f:.34f));
-        ScenicSprite(spriteRect,cell,sprite);GUI.color=oldTint;
+        if(outdoor&&k==9)VillageFriend((wx-ox)*38,(wy-oy)*38,3);
+        else if(data.zone==0&&k==7)GroveSprite(10,new Rect((wx-ox)*38-3,(wy-oy)*38-13,44,50));
+        else ScenicSprite(spriteRect,cell,sprite);GUI.color=oldTint;
         if(outdoor&&k==2&&Near(wx,wy)&&World.Passage(map,wx,wy,wx-data.x,wy-data.y))
             DrawGlow(new Rect((wx-ox)*38+6,(wy-oy)*38+14,26,26),Art.C("baff85"));
         if(data.zone==5&&wx==12&&wy==5)Mill(spriteRect.xMax-10,spriteRect.yMax-26);if(k==9&&Mathf.Abs(data.x-wx)+Mathf.Abs(data.y-wy)<=2){float markerY=(wy-oy)*38+39-h+Mathf.Sin(Time.unscaledTime*3)*2;GUI.DrawTexture(new Rect((wx-ox)*38+10,markerY,18,18),icons[5]);}
@@ -308,7 +314,7 @@ public sealed partial class Game : MonoBehaviour {
     float shake=beat>.62f?Mathf.Sin(beat*54)*(1-beat)*9:0;
     GUI.matrix=fixedUi*Matrix4x4.TRS(new Vector3(-(animSide==1?217:748)*kick+shake,-225*kick,0),Quaternion.identity,new Vector3(1+kick,1+kick,1));
  }
- BattleBackdrop();ArenaWeather();ArenaRocks(beat);GUI.DrawTexture(new Rect(0,0,960,365),lightMask);float phase=Mathf.Clamp01((Time.unscaledTime-animAt)/.36f);float lunge=Mathf.Sin(phase*Mathf.PI)*(lastSkill?25:58);float bob=Mathf.Sin(Time.unscaledTime*3)*3;DrawCombatCreature(Ally,new Rect(110+(animSide==1?lunge:0),168+bob,192,192),true,phase);DrawCombatCreature(enemy,new Rect(658-(animSide==-1?lunge:0),170-bob,180,180),false,phase);if(phase>0&&phase<1)DrawAttackEffect(phase);Impact(phase);if(passFight)StanceEffect();GUI.matrix=fixedUi;Ribbon(new Rect(32,69,330,66));Ribbon(new Rect(598,69,330,66));CombatPortraits();BattleReadout();EnemyHint();HudText(45,74,305,Ally.DisplayName+" · Ур. "+Ally.Level);Text(45,95,305,25,"HP "+Ally.HP+"/"+Ally.MaxHP+"  Энергия "+Ally.Energy);Bar(45,119,296,displayAllyHP/Ally.MaxHP,Art.C("78c687"));HudText(610,74,305,(arenaStage>=0?League.Leaders[arenaStage]+" · ":bossBattle?"СТРАЖ · ":"")+enemy.DisplayName+" Ур. "+enemy.Level);Text(610,95,305,25,"HP "+enemy.HP+"/"+enemy.MaxHP);Bar(610,119,296,displayEnemyHP/enemy.MaxHP,Art.C("e6a56c"));ConditionBadge(32,allyCondition,allyTurns);ConditionBadge(598,enemyCondition,enemyTurns);Ribbon(new Rect(12,365,936,58));ScriptLine(new Rect(35,370,890,48),message,19,"ffedc8");Panel(new Rect(12,420,936,114));
+ BattleBackdrop();ArenaWeather();ArenaRocks(beat);GUI.DrawTexture(new Rect(0,0,960,365),lightMask);float phase=Mathf.Clamp01((Time.unscaledTime-animAt)/.36f);float lunge=Mathf.Sin(phase*Mathf.PI)*(lastSkill?25:58);float bob=Mathf.Sin(Time.unscaledTime*3)*3;DrawCombatCreature(Ally,new Rect(110+(animSide==1?lunge:0),168+bob,192,192),true,phase);DrawCombatCreature(enemy,new Rect(658-(animSide==-1?lunge:0),170-bob,180,180),false,phase);RimGarden();if(phase>0&&phase<1)DrawAttackEffect(phase);Impact(phase);if(passFight)StanceEffect();GUI.matrix=fixedUi;DuelPanel(Ally,true);DuelPanel(enemy,false);CombatPortraits();BattleReadout();EnemyHint();ConditionBadge(14,allyCondition,allyTurns);ConditionBadge(624,enemyCondition,enemyTurns);Ribbon(new Rect(12,365,936,58));ScriptLine(new Rect(35,370,890,48),message,19,"ffedc8");Panel(new Rect(12,420,936,114));
  CommandBar();GUI.enabled=true;}
  }
 }

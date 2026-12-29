@@ -21,7 +21,7 @@ namespace Entermon {
         float x=(Guest.x-ox)*38,y=(Guest.y-oy)*38;
         if(x< -50||x>730||y< -40||y>500)return;
         GUI.DrawTexture(new Rect(x-3,y+22,43,14),shortShadow);
-        GUI.DrawTexture(new Rect(x-3,y-20,44,56),regionProps[ArtZone,9,(data.zone+3)%4]??props[0,9,1],ScaleMode.ScaleToFit);
+        VillageFriend(x,y,data.zone==0?2:data.zone==5?3:0);
         GUI.DrawTexture(new Rect(x+10,y-39+2*Mathf.Sin(Time.unscaledTime*3),19,19),icons[5]);
     }
     bool Meet(bool previewOnly=false){

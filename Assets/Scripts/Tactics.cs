@@ -107,22 +107,20 @@ namespace Entermon {
         replyAt=animAt+.68f;
         if(enemy.HP==0){pendingWin=true;replyAt+=.25f;}else pendingReply=true;
     }
-    GUIStyle impactStyle,smallStyle;
+    GUIStyle impactStyle;
     void ConditionBadge(float x,Condition condition,int turns){
         if(condition==Condition.None)return;
-        Fill(new Rect(x,137,330,26),Art.C("213544"));
-        HudText(x+12,139,305,Effects.Name(condition)+" · "+turns);
+        Fill(new Rect(x,94,322,26),Art.C("213544"));
+        HudText(x+12,96,298,Effects.Name(condition)+" · "+turns);
     }
     void BattleReadout(){
         if(impactStyle==null){
             impactStyle=new GUIStyle(title){fontSize=24};
-            smallStyle=new GUIStyle(label){fontSize=15,alignment=TextAnchor.MiddleCenter};
+
         }
-        Panel(new Rect(368,133,224,49));
         float match=Rules.Multiplier(Ally.Data.Type,enemy.Data.Type);
-        GUI.Label(new Rect(369,136,222,21),SkyName+"   •   "+Rules.ElementName(Ally.Data.Type)+" ×"+match.ToString("0.##"),smallStyle);
-        GUI.Label(new Rect(370,156,220,22),enemyWard?"Щит противника":"Энергия врага  "+enemy.Energy+"/10",smallStyle);
-        for(int i=0;i<10;i++)Fill(new Rect(45+29*i,130,26,3),i<Ally.Energy?Art.C("70e1ff"):Art.C("263b48"));
+        Ribbon(new Rect(346,12,268,78));
+        ScriptLine(new Rect(350,57,260,27),SkyName+"   •   "+(enemyWard?"Щит противника":Rules.ElementName(Ally.Data.Type)+" ×"+match.ToString("0.##")),15,"b8e4ed",true,true);
         float t=(Time.unscaledTime-hitTime)/.47f;
         if(t<0||t>=1)return;
         float x=hitSide==1?747:218,y=223-49*t;

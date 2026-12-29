@@ -101,6 +101,7 @@ namespace Entermon {
         int kind=(x*17+y*31+x*y*3)&3;
         float px=x-ox,py=y-oy;
         bool touched=Mathf.Abs(x-hero.x)<.57f&&Mathf.Abs(y-hero.y)<.64f;
+        if(snow==0){Underbrush(x,y,px*38,py*38,touched,front);return;}
         int f=touched?8:detail==0?0:Mathf.FloorToInt(Time.unscaledTime*6+x*.83f+y*.37f)%8;
         int layer=front?1:0;
         var tile=reeds[snow,kind,f,layer];

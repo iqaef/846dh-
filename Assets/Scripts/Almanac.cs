@@ -47,7 +47,7 @@ namespace Entermon {
         Color old=GUI.color;
         if(data.x==p.x&&data.y==p.y)GUI.color=new Color(1,1,1,.38f);
         GUI.DrawTexture(new Rect(x-3,y+22,43,14),shortShadow);
-        GUI.DrawTexture(new Rect(x-3,y-23+Mathf.Sin(t*2)*2,45,59),regionProps[ArtZone,9,(data.zone+1)%4]??props[0,9,0],ScaleMode.ScaleToFit);
+        VillageFriend(x,y,data.zone==0?0:data.zone==3?1:data.zone==5?2:3);
         GUI.color=old;
         if(Night)DrawGlow(new Rect(x-26,y-47,94,94),new Color(1,.68f,.24f,.68f+.11f*Mathf.Sin(t*4)));
         GUI.DrawTexture(new Rect(x+9,y-42+Mathf.Sin(t*3)*2,20,20),icons[Almanac.CanClaim(data.worldSteps,data.lastLantern)?4:5]);

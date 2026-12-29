@@ -69,11 +69,13 @@ namespace Entermon {
     int IntentSlot()=>enemy.Energy>=Tactics.Cost(intent)?intent:0;
     bool Charm(int id)=>arenaStage<0&&Pass.Has(id);
     void EnemyHint(){
-        if(arenaStage>=0)return;
+        if(enemy.HP<=0||Ally.HP<=0){
+            ScriptLine(new Rect(352,14,256,43),enemy.HP<=0?"Противник повержен":"Спутник без сил",17,"ffda91",true,true);return;
+        }
+        if(arenaStage>=0){ScriptLine(new Rect(352,14,256,43),"Лига осколков",17,"ffda91",true,true);return;}
         int next=IntentSlot();
-        Ribbon(new Rect(313,10,334,46));
         string move=next==3?"Сильный удар • щит даст контратаку":Tactics.Name(enemy,next);
-        ScriptLine(new Rect(320,12,320,42),passFight&&stance.interrupted?"Пробой • враг пропускает ответ":counter?"Контратака готова • урон +50%":"Далее: "+move,16,next==3?"ffd297":"c9f5e1",true,true);
+        ScriptLine(new Rect(352,14,256,43),passFight&&stance.interrupted?"Пробой • враг пропускает ответ":counter?"Контратака готова • урон +50%":"Далее: "+move,16,next==3?"ffd297":"c9f5e1",true,true);
     }
     void BeginPassFight(bool hard){
         stance=new PassStance{kind=PassStance.Style(Pass.attempt,Pass.stage,hard)};

@@ -120,8 +120,7 @@ namespace Entermon {
         if(data.zone==4&&k==3)Fill(r,new Color(.6f,.87f,1,.38f+.1f*Mathf.Sin(x+t)));
         if(data.zone==7&&(k==22||k==13))DrawGlow(new Rect(r.x-20,r.y-20,78,78),new Color(.26f,.8f,1,.36f+.15f*Mathf.Sin(t*2+x)));
         if(k==0&&(x*7+y*13)%43==1){
-            Fill(new Rect(r.x+5,r.y+18,27,8),Art.C("523e31"));Fill(new Rect(r.x+6,r.y+18,24,3),Art.C("947451"));
-            Fill(new Rect(r.x+29,r.y+19,4,6),Art.C("d2ac70"));Fill(new Rect(r.x+12,r.y+15,4,5),Art.C("718349"));
+            GroveSprite(9,new Rect(r.x+1,r.y+6,35,27),x%2==1);
         }
     }
     void RefreshChart(){
