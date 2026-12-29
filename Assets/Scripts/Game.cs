@@ -165,8 +165,7 @@ public sealed partial class Game : MonoBehaviour {
     bool attacking=!target&&phase<1&&phase>0;var sprite=CombatFrame(creature,ally,attacking,hit>0,phase);float breathing=Mathf.Sin(Time.unscaledTime*2.7f+(ally?0:1.9f))*1;
     r.x+=hit*Mathf.Sin(phase*65)*8;r.y-=breathing;r.height+=breathing;
     Color old=GUI.color;GUI.color=Color.Lerp(Color.white,new Color(1,.58f,.52f,1),hit*.7f);
-    if(ally)GUI.DrawTextureWithTexCoords(r,sprite,new Rect(1,0,-1,1));
-    else GUI.DrawTexture(r,sprite,ScaleMode.ScaleToFit);
+    DrawFacing(r,sprite,ally);
     if(ally&&braceUntil>Time.unscaledTime)Emote(CreatureAnimation.Motion.Guard,r,creature.SpeciesId);
     else if((ally?allyCondition:enemyCondition)==Condition.Stun)Emote(CreatureAnimation.Motion.Stun,r,creature.SpeciesId);
     GUI.color=old;

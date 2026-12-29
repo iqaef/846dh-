@@ -107,9 +107,18 @@ namespace Entermon {
             GUI.DrawTexture(new Rect(147+303*s,282-57*s-125*Mathf.Sin(s*Mathf.PI),60,60),icons[1]);
         }
     }
+    // Source art faces left. Mirror only the fighter, never its labels or effects.
+    public static Rect BattleUV(bool onLeft)=>onLeft?new Rect(1,0,-1,1):new Rect(0,0,1,1);
+    static void DrawFacing(Rect area,Texture2D sprite,bool onLeft){
+        GUI.DrawTextureWithTexCoords(area,sprite,BattleUV(onLeft));
+    }
+    void BattlePortrait(Creature c,Rect area,bool onLeft){
+        Fill(new Rect(area.x-2,area.y-2,area.width+4,area.height+4),c.Rare?Art.C("ffd664"):Visuals.ElementColor(c.Data.Type));
+        DrawFacing(area,VariantFace(c.SpeciesId,c.Rare),onLeft);
+    }
     void CombatPortraits(){
-        Portrait(Ally,new Rect(372,76,51,51));
-        Portrait(enemy,new Rect(537,76,51,51));
+        BattlePortrait(Ally,new Rect(372,76,51,51),true);
+        BattlePortrait(enemy,new Rect(537,76,51,51),false);
         if(drinkUntil>Time.unscaledTime){
             GUI.DrawTexture(new Rect(42,233,108,108),HeroPose(3,drinkUntil-Time.unscaledTime>.35f?4:5));
             DrawGlow(new Rect(121,155,190,190),new Color(.38f,1,.62f,.72f));

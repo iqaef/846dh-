@@ -46,6 +46,9 @@ namespace Entermon {
             #if UNITY_EDITOR
             if(!Game.CheckJourneySave())throw new BuildFailedException("Journey save round trip");
 #endif
+            var leftUV=Game.BattleUV(true);var rightUV=Game.BattleUV(false);
+            if(leftUV.x!=1||leftUV.width!=-1||rightUV.x!=0||rightUV.width!=1||leftUV.height!=1||rightUV.height!=1)
+                throw new BuildFailedException("Battle facing");
             if(Tactics.Spend(3,10)!=10||Tactics.Spend(3,9)!=7||Tactics.Spend(0,0)!=-2)throw new BuildFailedException("Attack cost");
             for(int kind=0;kind<4;kind++){
                 var stance=new PassStance{kind=kind};

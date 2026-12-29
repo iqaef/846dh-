@@ -93,7 +93,7 @@ namespace Entermon {
             Motion m=p<1&&i==striker?(skill?Motion.Skill:Motion.Attack):p<1&&i==victim&&p>.38f?Motion.Hurt:Motion.Idle;
             int frame=m==Motion.Idle?CreatureAnimation.Loop(m,Time.unscaledTime,c.SpeciesId):CreatureAnimation.Sample(p);
             float lunge=i==striker?(i<2?1:-1)*Mathf.Sin(p*Mathf.PI)*48:0;
-            GUI.DrawTexture(new Rect(x+lunge,y,174,174),creatureAnimation.Frame(c.SpeciesId,m,frame,c.Rare));
+            DrawFacing(new Rect(x+lunge,y,174,174),creatureAnimation.Frame(c.SpeciesId,m,frame,c.Rare),i<2);
             if(i==victim&&p<1){
                 if(skill&&p<.57f){
                     float startX=striker<2?113+striker*200:641+(striker-2)*200;
