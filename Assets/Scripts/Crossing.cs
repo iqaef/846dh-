@@ -69,7 +69,7 @@ namespace Entermon {
     int IntentSlot()=>enemy.Energy>=Tactics.Cost(intent)?intent:0;
     bool Charm(int id)=>arenaStage<0&&Pass.Has(id);
     void EnemyHint(){
-        if(enemy.HP<=0||Ally.HP<=0){
+        if(VisibleHP(false)<=0||VisibleHP(true)<=0){
             ScriptLine(new Rect(352,14,256,43),enemy.HP<=0?"Противник повержен":"Спутник без сил",17,"ffda91",true,true);return;
         }
         if(arenaStage>=0){ScriptLine(new Rect(352,14,256,43),"Лига осколков",17,"ffda91",true,true);return;}

@@ -26,6 +26,16 @@ namespace Entermon {
     int effectSlot,hitValue;
     bool critical;
     float hitTime=-10;
+    bool WindingUp=>hitTime>Time.unscaledTime;
+    int VisibleHP(bool ally){
+        int hp=ally?Ally.HP:enemy.HP;
+        return WindingUp&&hitSide==(ally?-1:1)?hp+hitValue:hp;
+    }
+    float AnimateHP(float shown,bool ally){
+        int hp=VisibleHP(ally);
+        float speed=Mathf.Max(90,(ally?Ally.MaxHP:enemy.MaxHP)*3);
+        return Mathf.MoveTowards(shown,hp,Time.unscaledDeltaTime*speed);
+    }
     int hitSide;
     Color hitColor;
     void ResolveMove(bool player,int slot,Condition state){
@@ -179,9 +189,9 @@ namespace Entermon {
         }
         GUI.enabled=ready&&!bossBattle;
         if(Btn(495,481,154,45,"Убежать")){mode=Mode.Explore;audioSystem.SetBattle(false);message="Вы покинули бой.";Persist();return;}
-        string blocked=CaptureBlock();
+        string blocked=CaptureBlock(true);
         GUI.enabled=ready&&blocked==null;
-        string label=blocked??("Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy))*100)+"%\nКапсулы  "+data.capsules);
+        string label=blocked??("Поймать  "+Mathf.RoundToInt(Pack.Catch(Rules.CaptureChance(enemy,VisibleHP(false)))*100)+"%\nКапсулы  "+data.capsules);
         if(BattleBtn(655,428,282,98,label,9))Capture();
         GUI.enabled=true;
     }

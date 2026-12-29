@@ -42,7 +42,7 @@ namespace Entermon {
         public Vector2Int home,goal;
         public Vector2 pos,tail,cub;
         public bool right;
-        public float wait;
+        public float wait,pace,tailPace,cubPace;
         public int id,nature;
     }
     readonly List<Animal> herd=new List<Animal>();
@@ -66,9 +66,15 @@ namespace Entermon {
         var hero=new Vector2Int(data.x,data.y);
         foreach(var a in herd){
             if(wildRest.TryGetValue(Nest(a.home.x,a.home.y),out int until)&&until>data.worldSteps)continue;
+            // Young keep catching up even while the parent waits or watches the player.
+            a.tailPace=Mathf.Clamp01((a.pos-a.tail).magnitude*3);
+            a.cubPace=Mathf.Clamp01((a.tail-a.cub).magnitude*3);
+            a.tail=Vector2.Lerp(a.tail,a.pos,dt*3);
+            a.cub=Vector2.Lerp(a.cub,a.tail,dt*3);
+            a.pace=Mathf.MoveTowards(a.pace,0,dt*7);
             var cell=Vector2Int.RoundToInt(a.pos);
             bool close=Near(cell.x,cell.y);
-            if(close&&(a.nature!=2||Sneaking)&&cell==a.goal){a.right=data.x>cell.x;continue;}
+            if(close&&(a.nature!=2||Sneaking)&&(a.pos-(Vector2)a.goal).sqrMagnitude<.0001f){if(data.x!=cell.x)a.right=data.x>cell.x;continue;}
             if((a.pos-(Vector2)a.goal).sqrMagnitude<.0001f){
                 a.wait-=dt;if(a.wait>0)continue;
                 int mood=Sneaking?0:a.nature;
@@ -79,8 +85,7 @@ namespace Entermon {
             }
             float speed=!Sneaking&&a.nature!=0&&(a.pos-(Vector2)hero).sqrMagnitude<17?2.65f:1.12f;
             a.pos=Vector2.MoveTowards(a.pos,a.goal,dt*speed);
-            a.tail=Vector2.Lerp(a.tail,a.pos,dt*3);
-            a.cub=Vector2.Lerp(a.cub,a.tail,dt*3);
+            a.pace=1;
         }
     }
     void HerdRow(int row,float ox,float oy){
@@ -94,22 +99,30 @@ namespace Entermon {
                 Decor(new Rect(u+2,v,34,34),5);
                 DrawGlow(new Rect(u+9,v-6+3*Mathf.Sin(Time.unscaledTime*3),18,18),Art.C("ffdd88"));
             }
-            if(Mathf.RoundToInt(a.pos.y)!=row||WildAt(x,y)<0)continue;
+            bool parentRow=Mathf.RoundToInt(a.pos.y)==row;
+            bool family=Family(x,y);
+            if(!parentRow&&(!family||(Mathf.RoundToInt(a.tail.y)!=row&&Mathf.RoundToInt(a.cub.y)!=row)))continue;
+            if(WildAt(x,y)<0)continue;
             float px=(a.pos.x-ox)*38,py=(a.pos.y-oy)*38;
-            if(px< -60||px>760)continue;
+            if(!family&&(px< -60||px>760))continue;
             int id=a.id;
             if(!monsters[id]&&id>=60)monsters[id]=WildArt.Texture(WildArt.Render(id,false),128);
             float t=Time.unscaledTime;
             bool close=Near(Mathf.RoundToInt(a.pos.x),row),alpha=Alpha(x,y);
-            if(Family(x,y))for(int j=0;j<2;j++){
+            if(family)for(int j=0;j<2;j++){
                 Vector2 c=j==0?a.tail:a.cub;
+                if(Mathf.RoundToInt(c.y)!=row)continue;
+                float pace=j==0?a.tailPace:a.cubPace;
+                float lead=(j==0?a.pos.x:a.tail.x)-c.x;
+                bool right=Mathf.Abs(lead)>.04f?lead>0:a.right;
                 float cx=(c.x-ox)*38+(j==0?-5:21),cy=(c.y-oy)*38+18;
                 GUI.DrawTexture(new Rect(cx,cy+13,21,7),shortShadow);
-                GUI.DrawTextureWithTexCoords(new Rect(cx,cy-3*Mathf.Abs(Mathf.Sin(t*5+j)),21,21),monsters[id],BattleUV(a.right));
+                GUI.DrawTextureWithTexCoords(new Rect(cx,cy-3*pace*Mathf.Abs(Mathf.Sin(t*5+j)),21,21),monsters[id],BattleUV(right));
             }
+            if(!parentRow)continue;
             float size=alpha?52:38;
             GUI.DrawTexture(new Rect(px+19-size*.5f,py+25,size,12),shortShadow);
-            float foot=py+33-(close?0:Mathf.Abs(Mathf.Sin(t*5+x))*3);
+            float foot=py+33-a.pace*Mathf.Abs(Mathf.Sin(t*5+x))*3;
             var box=new Rect(px+19-size*.5f,foot-size,size,size);
             if(alpha)DrawGlow(new Rect(px-16,foot-61,70,70),Art.C("f4b65b"));
             Texture2D sprite=monsters[id];

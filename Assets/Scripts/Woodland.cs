@@ -54,9 +54,9 @@ namespace Entermon {
         ScriptLine(new Rect(left,15,175,25),name,18,"fff0cd",true);
         ScriptLine(new Rect(left+176,15,58,25),"Ур. "+c.Level,14,"efd496",true,true);
         float shown=ally?displayAllyHP:displayEnemyHP;
-        if(c.HP<=0)shown=0;
+        int hp=VisibleHP(ally);
         Bar(left,43,229,shown/c.MaxHP,Art.C(ally?"65ebac":"ff9866"));
-        ScriptLine(new Rect(left,56,110,26),c.HP+" / "+c.MaxHP+" HP",14,"edfaff",true);
+        ScriptLine(new Rect(left,56,110,26),hp+" / "+c.MaxHP+" HP",14,"edfaff",true);
         for(int j=0;j<10;j++)Fill(new Rect(left+112+j*12,65,9,8),Art.C(j<c.Energy?"77ddff":"345063"));
     }
  }

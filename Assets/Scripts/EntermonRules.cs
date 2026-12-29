@@ -161,7 +161,8 @@ namespace Entermon
         }
         static readonly int[] newLevels={8,12,15,18,10,11};
         public static int Evolution(int id,int level) => id>=60&&id<90&&level>=EvolutionLevel(id)?id+30: id>=0 && id<6 && level>=8 ? id+6 : id>=12 && id<18 && level>=10 ? id+12 : id>=30&&id<45&&level>=14 ? id+15 : id;
-        public static float CaptureChance(Creature c) => Mathf.Clamp(.17f + .72f*(1f-c.HP/(float)c.MaxHP) - c.Level*.012f, .08f, .88f);
+        public static float CaptureChance(Creature c) => CaptureChance(c,c.HP);
+        public static float CaptureChance(Creature c,int hp) => Mathf.Clamp(.17f + .72f*(1f-hp/(float)c.MaxHP) - c.Level*.012f, .08f, .88f);
     }
     [Serializable] public sealed class Creature
     {
