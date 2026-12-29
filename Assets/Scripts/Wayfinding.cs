@@ -43,7 +43,7 @@ namespace Entermon {
         int x=p.x-data.x,y=p.y-data.y;
         if(Mathf.Abs(x)+Mathf.Abs(y)!=1){CancelWalk();return;}
         long previousHarvest=Pack.harvested;int previousDay=Pack.day;
-        Move(x,y);nextMove=Time.unscaledTime+(Mounted?.105f:.15f);
+        Move(x,y);nextMove=Time.unscaledTime+StepSeconds;
         if(mode!=Mode.Explore||data.x!=p.x||data.y!=p.y){CancelWalk();return;}
         if(waypoint==path.Count){
             CancelWalk();

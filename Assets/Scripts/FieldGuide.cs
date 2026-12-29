@@ -87,12 +87,12 @@ namespace Entermon {
         float t=Time.unscaledTime;
         bool moving=step!=0;
         bool running=moving&&(pad?axis.sqrMagnitude>.6f:dx!=0||dy!=0)&&t-holdStart>.44f;
-        float p=pad?stride%1:(t-moveAt)/.13f;
+        float p=pad?stride%1:StepProgress;
         int pose=moving?(running&&p<.52f?3:p<.76f?step:0):0;
         float rise=moving?Mathf.Sin(p*Mathf.PI)*(running?4:2):Mathf.Round(Mathf.Sin(t*3));
         if(!moving&&talkUntil>t)pose=talkUntil-t>.28f?4:5;
         float x=(pos.x-ox)*38-7,y=(pos.y-oy)*38-14-rise;
-        if(Mounted){GUI.DrawTexture(new Rect(x-7,y-1,66,66),Companion());y-=18;}
+        if(Mounted){DrawFacing(new Rect(x-7,y-1,66,66),Companion(),mountRight);y-=18;}
         GUI.DrawTexture(new Rect(x,y,52,52),HeroPose(facing,pose),ScaleMode.ScaleToFit);
         if(!moving&&talkUntil>t){
             Panel(new Rect(x+27,y-21,42,28));Text(x+39,y-21,27,25,"…");
@@ -138,7 +138,7 @@ namespace Entermon {
     Texture2D Companion(){
         float t=Time.unscaledTime;
         Motion m=t<winUntil?Motion.Victory:t<talkUntil?Motion.Joy:
-            Night&&t-moveAt>8?Motion.Sleep:t-moveAt>1?Motion.Breathe:Motion.Idle;
+            Night&&!Mounted&&t-lastTravel>8?Motion.Sleep:t-lastTravel>1?Motion.Breathe:Motion.Idle;
         int frame=m==Motion.Victory?CreatureAnimation.Sample(1-(winUntil-t)):
             m==Motion.Joy?CreatureAnimation.Sample(1-(talkUntil-t)/.64f):
             CreatureAnimation.Loop(m,t,Ally.SpeciesId);

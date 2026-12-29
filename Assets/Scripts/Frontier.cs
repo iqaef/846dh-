@@ -13,7 +13,7 @@ namespace Entermon {
     }
     void AdvanceStick(){
         Vector2 start=new Vector2(data.x,data.y)+driftPos;
-        float delta=Mathf.Min(.04f,Time.unscaledDeltaTime)*(Mounted?9:6);
+        float delta=Mathf.Min(.04f,Time.unscaledDeltaTime)*TravelSpeed;
         Slide(0,axis.x*delta);Slide(1,axis.y*delta);
         if(!pad||mode!=Mode.Explore)return;
         Vector2 moved=new Vector2(data.x,data.y)+driftPos-start;
@@ -34,6 +34,7 @@ namespace Entermon {
             e.Use();
         }
         if(e.type==EventType.MouseDrag&&(pad||dx!=0||dy!=0)){
+            if(!pad)driftPos=HeroRenderPosition()-new Vector2(data.x,data.y);
             pad=true;dx=dy=0;axis=v.magnitude<10?Vector2.zero:Vector2.ClampMagnitude(v/61,1);e.Use();
         }
         if(Sneaking){
