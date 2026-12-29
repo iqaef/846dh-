@@ -3,6 +3,12 @@ using UnityEngine;
 namespace Entermon {
  [Serializable] public sealed class Journey {
     public System.Collections.Generic.List<Study> album=new System.Collections.Generic.List<Study>();
+    public int Armor(int hit)=>System.Math.Max(1,hit-System.Math.Min(5,System.Math.Max(0,mail)));
+    public bool ClaimHunt(int day,int wins){
+        if(huntDay==day||huntGoal<=0||wins<huntGoal)return false;
+        huntDay=day;huntGoal=0;return true;
+    }
+    public int nestDay,berries,offerDay,mail,huntGoal,huntDay,cropDue;
     public int trackDay,tracks;
     public long studied,studiedHigh;
     public string name="";

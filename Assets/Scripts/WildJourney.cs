@@ -23,7 +23,11 @@ namespace Entermon {
         float phase=t*(1.15f+(x*13+y*7)%7*.14f)/n+x*3+y*2;
         float patrol=Mathf.SmoothStep(0,n,Mathf.Clamp01(.5f+.64f*Mathf.Sin(phase)));
         float distance=Mathf.Abs(data.x-x-patrol)+Mathf.Abs(data.y-y);
-        if(distance<3&&((x+y)%3)==1)patrol=Mathf.Lerp(patrol,Mathf.Clamp(data.x-x,0,n),1-distance/3);
+        if(distance<5){
+            int nature=(x+y)%3;
+            float target=nature==1?Mathf.Clamp(data.x-x,0,n):data.x<x+n*.5f?n:0;
+            if(nature!=0)patrol=Mathf.Lerp(patrol,target,Mathf.SmoothStep(0,1,(5-distance)/3));
+        }
         return patrol;
     }
     Vector2Int Guest=>Almanac.Position(data.zone,data.worldSteps+120);
@@ -49,17 +53,29 @@ namespace Entermon {
         GUI.DrawTexture(new Rect(px,r.y+25,36,11),shortShadow);
         if(close)GUI.DrawTexture(new Rect(px+10,py-15,17,17),icons[5]);
         if(!monsters[id]&&id>=60)monsters[id]=WildArt.Texture(WildArt.Render(id,false),128);
+        if(Family(x,y)){
+            if(HasNest(x,y)){
+                if(!hearth)hearth=Resources.Load<Texture2D>("Expedition/Hearth");
+                Decor(new Rect(r.x,r.y+8,28,28),5);
+            }
+            for(int j=1;j<=2;j++){
+                float child=r.x+38*Mathf.Clamp(offset+(offset<RangeX(x,y)*.5f?1:-1)*j*.44f,0,RangeX(x,y));
+                GUI.DrawTexture(new Rect(child,py+13+4*j+3*Mathf.Sin(t*5+j),22,22),monsters[id]);
+            }
+        }
+        if(Alpha(x,y)){px-=7;py-=14;DrawGlow(new Rect(px-10,py-10,72,72),Art.C("f4b65b"));}
+        float size=Alpha(x,y)?52:38;
         if(close&&detail>0){
             var motion=Night?CreatureAnimation.Motion.Breathe:CreatureAnimation.Motion.Joy;
-            GUI.DrawTexture(new Rect(px-2,py-4,42,42),creatureAnimation.Frame(id,motion,CreatureAnimation.Loop(motion,t,id)));
-        }else GUI.DrawTexture(new Rect(px,py,38,38),monsters[id]);
+            GUI.DrawTexture(new Rect(px-2,py-4,size+4,size+4),creatureAnimation.Frame(id,motion,CreatureAnimation.Loop(motion,t,id)));
+        }else GUI.DrawTexture(new Rect(px,py,size,size),monsters[id]);
     }
     bool Meet(bool previewOnly=false){
         for(int y=data.y-1;y<=data.y+1;y++)for(int x=data.x-5;x<=data.x+1;x++){
             int id=WildAt(x,y);if(id<0||!Near(x+Mathf.RoundToInt(Pace(x,y)),y))continue;
             if(previewOnly)return true;
             wildRest[Nest(x,y)]=data.worldSteps+24;
-            var c=World.Encounter(data.zone,x,Night);c.SpeciesId=id;c.Heal();Observe(c,false);return true;
+            var c=World.Encounter(data.zone,x,Night);c.SpeciesId=id;if(Alpha(x,y)){c.Level+=3;c.lineage=6;}c.Heal();Observe(c,false);if(Alpha(x,y))observation="Альфа стаи · усиленное здоровье. Сделайте зарисовку.";return true;
         }
         return false;
     }

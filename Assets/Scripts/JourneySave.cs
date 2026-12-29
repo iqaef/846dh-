@@ -61,9 +61,10 @@ namespace Entermon {
 #if UNITY_EDITOR
     public static bool CheckJourneySave(){
         var s=new Save();s.team.Add(new Creature(1,8){lineage=4});s.crossing.Start(8);s.crossing.Advance(true);s.journey.hair=3;s.journey.egg=5;s.journey.album.Add(new Study{id=111,frame=7,rare=true});
+        s.journey.huntGoal=3;s.journey.ClaimHunt(2,3);s.journey.cropDue=321;s.journey.berries=4;
         var copy=DecodeSave(JsonUtility.ToJson(s));
         var legacy=DecodeSave("{\"team\":[{\"SpeciesId\":0,\"Level\":3,\"HP\":9}]}");
-        return copy!=null&&copy.crossing.open&&copy.crossing.stage==1&&copy.team[0].lineage==4&&copy.journey.hair==3&&copy.journey.egg==5&&copy.journey.album.Count==1&&copy.journey.album[0].rare&&
+        return copy!=null&&copy.journey.huntDay==2&&copy.journey.huntGoal==0&&copy.journey.cropDue==321&&copy.journey.berries==4&&copy.crossing.open&&copy.crossing.stage==1&&copy.team[0].lineage==4&&copy.journey.hair==3&&copy.journey.egg==5&&copy.journey.album.Count==1&&copy.journey.album[0].rare&&
             legacy!=null&&legacy.journey!=null&&legacy.team[0].HP==9&&DecodeSave("{}")==null&&DecodeSave("{")==null;
     }
 #endif

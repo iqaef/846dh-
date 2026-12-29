@@ -86,6 +86,7 @@ namespace Entermon {
             if(Btn(725,302,219,54,TrackStage==2?"Наблюдать":"Изучить след"))ReadSign();
             return;
         }
+        if(!walking&&World.Outside(data.zone)&&CollectNest())return;
         if(!walking&&World.Outside(data.zone)&&Meet(true)){
             if(Btn(725,302,219,54,"Наблюдать"))Meet();
             return;
@@ -95,6 +96,10 @@ namespace Entermon {
         else if(Storm&&J.raidDay!=Almanac.NightId(data.worldSteps))action="Страж бури";
         else if(J.egg>0&&J.due<=data.worldSteps){egg=true;action="Яйцо готово";}
         else if(Journey.Shore(map,data.x,data.y))action="Рыбалка";
+        if(!walking&&World.Outside(data.zone)&&(Near(Resident.x,Resident.y)||action==null&&data.zone!=6)){
+            if(Btn(725,302,219,54,Near(Resident.x,Resident.y)?"Обмен · "+ResidentName:"Поселение")){shopTab=0;message="";mode=Mode.Shop;}
+            return;
+        }
         if(action==null||!Btn(725,302,219,54,action))return;
         if(walking){CancelWalk();return;}
         OpenJourney(egg?3:0);

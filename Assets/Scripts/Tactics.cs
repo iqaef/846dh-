@@ -37,7 +37,7 @@ namespace Entermon {
         float chance=Mathf.Clamp(.08f+(a.Data.Speed-b.Data.Speed)*.006f,.04f,.22f);
         critical=Random.value<(player?Pack.Crit(chance):chance);
         int dmg=Tactics.Hit(a,b,slot,block,weather,state,Random.Range(-2,3),critical);
-        if(ultimate){dmg+=dmg/3;message+=" Ульта! ";}if(!player)dmg=Pack.Protect(dmg);
+        if(ultimate){dmg+=dmg/3;message+=" Ульта! ";}if(!player)dmg=J.Armor(Pack.Protect(dmg));
         if(player){
             if(firstStrike&&Charm(1)){dmg+=Mathf.Max(1,dmg*2/5);message+="Клык! ";}
             firstStrike=false;

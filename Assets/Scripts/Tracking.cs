@@ -90,14 +90,15 @@ namespace Entermon {
         ScriptLine(new Rect(46,32,390,48),region+"   •   "+ClockLabel,19,"ffedc8",true,true);
         Motion m=t%7<2?Motion.Breathe:t%7<5?Motion.Idle:Motion.Joy;
         int f=CreatureAnimation.Loop(m,t,id);
-        GUI.DrawTexture(new Rect(112,357,260,45),shortShadow);
-        GUI.DrawTexture(new Rect(84,98,314,314),creatureAnimation.Frame(id,m,f,subject.Rare));
+        GUI.DrawTexture(new Rect(132,305,220,37),shortShadow);
+        GUI.DrawTexture(new Rect(118,94,246,246),creatureAnimation.Frame(id,m,f,subject.Rare));
         for(int i=0;i<4;i++){
             int x=i%2==0?57:423,y=i<2?102:408;
             Color c=Art.C("ffe7a2");
             Fill(new Rect(i%2==0?x:x-23,y,26,3),c);
             Fill(new Rect(x,i<2?y:y-23,3,26),c);
         }
+        if(Btn(78,348,330,52,"Подружиться · ягоды "+J.berries)){Befriend();return;}
         Ribbon(new Rect(479,26,451,389));
         ScriptLine(new Rect(505,43,393,53),subject.DisplayName,29,"ffe3a2",true);
         ScriptLine(new Rect(505,100,393,36),Rules.ElementName(subject.Data.Type)+"   •   Ур. "+subject.Level+(subject.Rare?"   •   редкий окрас":""),18,"a7e5cd",true);

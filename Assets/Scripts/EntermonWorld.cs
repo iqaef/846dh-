@@ -314,6 +314,10 @@ namespace Entermon {
             }
         };
         static int Decode(char c){switch(c){case '.':return 0;case '=':return 1;case 'T':return 2;case '~':return 3;case 'g':return 4;case 'H':return 5;case 'M':return 6;case 's':return 7;case 'S':return 8;case 'N':return 9;case 'i':return 10;case '#':return 11;case 'P':return 12;case 'q':return 13;case 'A':return 14;case 'F':return 15;case 'B':return 16;case 'f':return 17;case 'l':return 18;case 'D':return 19;case 'r':return 20;case 'L':return 21;case 'c':return 22;case 'J':return 23;default:throw new System.ArgumentException("Unknown map tile "+c);}}
+        public static bool Passage(int[,] m,int x,int y,int dx,int dy){
+            if(System.Math.Abs(dx)+System.Math.Abs(dy)!=1||x<2||y<2||x>=m.GetLength(0)-2||y>=m.GetLength(1)-2)return false;
+            return m[x,y]==2&&Walkable(m[x-dx,y-dy])&&Walkable(m[x+dx,y+dy])&&m[x-dx,y-dy]!=Bridge&&m[x+dx,y+dy]!=Bridge;
+        }
         public static int[,] Create(int zone){
             var rows=Layouts[Mathf.Clamp(zone,0,Layouts.Length-1)];int Width=rows[0].Length,Height=rows.Length;var map=new int[Width,Height];
             for(int y=0;y<Height;y++){if(rows[y].Length!=Width)throw new System.InvalidOperationException("Invalid map width");for(int x=0;x<Width;x++)map[x,y]=Decode(rows[y][x]);}

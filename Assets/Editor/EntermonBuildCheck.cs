@@ -74,6 +74,16 @@ namespace Entermon {
                 trek.Start(3);trek.Advance(true);
                 if(trek.Payout(true)!=10||trek.clears!=1)throw new BuildFailedException("Pass defeat");
             }
+            var farm=new Journey{mail=5,huntGoal=7};
+            if(farm.Armor(3)!=1||farm.Armor(13)!=8||farm.ClaimHunt(1,6)||!farm.ClaimHunt(1,7)||farm.ClaimHunt(1,8))
+                throw new BuildFailedException("Guild or armor regression");
+            int pathsFound=0;
+            foreach(int z in new[]{0,3,5,6,8}){
+                var forest=World.Create(z);
+                for(int tx=1;tx<forest.GetLength(0)-1;tx++)for(int ty=1;ty<forest.GetLength(1)-1;ty++)
+                    if(World.Passage(forest,tx,ty,1,0)||World.Passage(forest,tx,ty,0,1))pathsFound++;
+            }
+            if(pathsFound==0)throw new BuildFailedException("No forest passages");
             if(Journey.Storm(171)||!Journey.Storm(172)||!Journey.Storm(207)||Journey.Storm(208)||!Journey.Storm(412))
                 throw new BuildFailedException("Storm window");
             for(int side=1;side<=2;side++)for(int bond=0;bond<=2;bond++){
