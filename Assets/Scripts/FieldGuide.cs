@@ -86,8 +86,8 @@ namespace Entermon {
     void Traveller(Vector2 pos,float ox,float oy,int step){
         float t=Time.unscaledTime;
         bool moving=step!=0;
-        bool running=moving&&(dx!=0||dy!=0)&&t-holdStart>.44f;
-        float p=(t-moveAt)/.13f;
+        bool running=moving&&(pad?axis.sqrMagnitude>.6f:dx!=0||dy!=0)&&t-holdStart>.44f;
+        float p=pad?stride%1:(t-moveAt)/.13f;
         int pose=moving?(running&&p<.52f?3:p<.76f?step:0):0;
         float rise=moving?Mathf.Sin(p*Mathf.PI)*(running?4:2):Mathf.Round(Mathf.Sin(t*3));
         if(!moving&&talkUntil>t)pose=talkUntil-t>.28f?4:5;

@@ -3,13 +3,36 @@ namespace Entermon {
  public sealed partial class Game {
     Vector2 driftPos,axis;
     bool pad;
+    float stride;
+    void ReleasePad(){
+        if(pad)moveAt=-10;
+        pad=false;axis=Vector2.zero;dx=dy=0;stride=0;
+    }
+    void SuspendTravel(){
+        ReleasePad();CancelWalk();quietUntil=-1;
+    }
+    void AdvanceStick(){
+        Vector2 start=new Vector2(data.x,data.y)+driftPos;
+        float delta=Mathf.Min(.04f,Time.unscaledDeltaTime)*(Mounted?9:6);
+        Slide(0,axis.x*delta);Slide(1,axis.y*delta);
+        if(!pad||mode!=Mode.Explore)return;
+        Vector2 moved=new Vector2(data.x,data.y)+driftPos-start;
+        if(moved.sqrMagnitude<.000001f){stride=0;return;}
+        facing=Mathf.Abs(moved.x)>Mathf.Abs(moved.y)?(moved.x<0?2:3):(moved.y<0?1:0);
+        stride=Mathf.Repeat(stride+Mathf.Min(.5f,moved.magnitude),2);
+    }
     int shopTab,fractures;
     void Stick(){
         var e=Event.current;
 
         if(Time.unscaledTime-transitionAt<.6f)return;
         Vector2 v=e.mousePosition-new Vector2(108,413);
-        if(e.type==EventType.MouseDown&&v.magnitude<31){pad=true;CancelWalk();e.Use();}
+        // The arrows consume cardinal taps first. The remaining disk accepts diagonal starts.
+        if(e.type==EventType.MouseDown&&v.sqrMagnitude<=88*88){
+            CancelWalk();holdStart=Time.unscaledTime;pad=true;dx=dy=0;
+            axis=v.magnitude<31?Vector2.zero:Vector2.ClampMagnitude(v/61,1);
+            e.Use();
+        }
         if(e.type==EventType.MouseDrag&&(pad||dx!=0||dy!=0)){
             pad=true;dx=dy=0;axis=v.magnitude<10?Vector2.zero:Vector2.ClampMagnitude(v/61,1);e.Use();
         }
@@ -22,7 +45,7 @@ namespace Entermon {
     void Slide(int i,float d){
         if(d==0||mode!=Mode.Explore||!pad)return;
         int s=d>0?1:-1,x=i==0?s:0,y=i==1?s:0;
-        facing=y>0?0:y<0?1:x<0?2:3;
+
         float a=driftPos[i]+d;
         int tx=data.x+x,ty=data.y+y;
         if(a*s>.31f&&!World.Walkable(map[tx,ty])&&!World.Passage(map,tx,ty,x,y)){
