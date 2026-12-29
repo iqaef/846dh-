@@ -87,7 +87,7 @@ namespace Entermon {
         float t=Time.unscaledTime;
         bool moving=step!=0;
         bool running=moving&&(pad?axis.sqrMagnitude>.6f:dx!=0||dy!=0)&&t-holdStart>.44f;
-        float p=pad?stride%1:StepProgress;
+        float p=Steering?stride%1:StepProgress;
         int pose=moving?(running&&p<.52f?3:p<.76f?step:0):0;
         float rise=moving?Mathf.Sin(p*Mathf.PI)*(running?4:2):Mathf.Round(Mathf.Sin(t*3));
         if(!moving&&talkUntil>t)pose=talkUntil-t>.28f?4:5;

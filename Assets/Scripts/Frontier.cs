@@ -2,16 +2,28 @@ using UnityEngine;
 namespace Entermon {
  public sealed partial class Game {
     Vector2 driftPos,axis;
-    bool pad;
+    bool pad,finishingStep;
+    bool Steering=>pad&&!finishingStep;
+    void BeginSteering(){
+        if(pad)return;
+        // A tap commits a tile immediately. Finish its visual step before applying analog input.
+        finishingStep=StepProgress<1;
+        pad=true;dx=dy=0;
+    }
     float stride;
     void ReleasePad(){
-        if(pad)moveAt=-10;
+        if(Steering)moveAt=-10;
+        finishingStep=false;
         pad=false;axis=Vector2.zero;dx=dy=0;stride=0;
     }
     void SuspendTravel(){
         ReleasePad();CancelWalk();quietUntil=-1;
     }
     void AdvanceStick(){
+        if(finishingStep){
+            if(StepProgress<1)return;
+            finishingStep=false;
+        }
         Vector2 start=new Vector2(data.x,data.y)+driftPos;
         float delta=Mathf.Min(.04f,Time.unscaledDeltaTime)*TravelSpeed;
         Slide(0,axis.x*delta);Slide(1,axis.y*delta);
@@ -29,13 +41,12 @@ namespace Entermon {
         Vector2 v=e.mousePosition-new Vector2(108,413);
         // The arrows consume cardinal taps first. The remaining disk accepts diagonal starts.
         if(e.type==EventType.MouseDown&&v.sqrMagnitude<=88*88){
-            CancelWalk();holdStart=Time.unscaledTime;pad=true;dx=dy=0;
+            CancelWalk();holdStart=Time.unscaledTime;BeginSteering();
             axis=v.magnitude<31?Vector2.zero:Vector2.ClampMagnitude(v/61,1);
             e.Use();
         }
         if(e.type==EventType.MouseDrag&&(pad||dx!=0||dy!=0)){
-            if(!pad)driftPos=HeroRenderPosition()-new Vector2(data.x,data.y);
-            pad=true;dx=dy=0;axis=v.magnitude<10?Vector2.zero:Vector2.ClampMagnitude(v/61,1);e.Use();
+            BeginSteering();axis=v.magnitude<10?Vector2.zero:Vector2.ClampMagnitude(v/61,1);e.Use();
         }
         if(Sneaking){
             Ribbon(new Rect(23,274,172,40));
