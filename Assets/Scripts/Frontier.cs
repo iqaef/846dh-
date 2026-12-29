@@ -13,6 +13,10 @@ namespace Entermon {
         if(e.type==EventType.MouseDrag&&(pad||dx!=0||dy!=0)){
             pad=true;dx=dy=0;axis=v.magnitude<10?Vector2.zero:Vector2.ClampMagnitude(v/61,1);e.Use();
         }
+        if(Sneaking){
+            Ribbon(new Rect(23,274,172,40));
+            ScriptLine(new Rect(29,276,160,36),"Тихий шаг",16,"afeace",true,true);
+        }
         GUI.DrawTexture(new Rect(96+axis.x*40,401+axis.y*40,24,24),icons[5]);
     }
     void Slide(int i,float d){

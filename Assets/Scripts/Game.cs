@@ -32,11 +32,11 @@ public sealed partial class Game : MonoBehaviour {
 
  void OnApplicationPause(bool paused){if(paused&&data.team.Count>0&&mode!=Mode.Battle)Persist();}
  Creature Ally=>data.team[active];
- void Move(int x,int y){if(mode!=Mode.Explore)return;int nx=data.x+x,ny=data.y+y;if(nx<1||nx>=MapW-1||ny<1||ny>=MapH-1)return;if(!pad)driftPos=Vector2.zero;
+ void Move(int x,int y){if(mode!=Mode.Explore)return;int nx=data.x+x,ny=data.y+y;if(nx<1||nx>=MapW-1||ny<1||ny>=MapH-1)return;if(!pad){driftPos=Vector2.zero;quietUntil=-1;}
  if(CrossGate(nx,ny))return;
  int k=map[nx,ny];
  if(k==2&&World.Outside(data.zone)&&World.Passage(map,nx,ny,x,y)){nx+=x;ny+=y;k=map[nx,ny];message="За ветками скрыта тропа.";}
- if(!World.Walkable(k))return;facing=y>0?0:y<0?1:x<0?2:3;previous=new Vector2(data.x,data.y);moveAt=Time.unscaledTime;data.x=nx;data.y=ny;region=World.Region(data.zone,nx);steps++;data.worldSteps++;UpdateWeather();Harvest();audioSystem.Play(0);if((k==4||k==13)&&steps>2&&UnityEngine.Random.value<.18f){BeginBattle(World.Encounter(data.zone,nx,Night),false);}else if(steps%5==0)Persist();}
+ if(!World.Walkable(k))return;facing=y>0?0:y<0?1:x<0?2:3;previous=new Vector2(data.x,data.y);moveAt=Time.unscaledTime;data.x=nx;data.y=ny;region=World.Region(data.zone,nx);steps++;data.worldSteps++;UpdateWeather();Harvest();audioSystem.Play(0);if((k==4||k==13)&&!Sneaking&&steps>2&&UnityEngine.Random.value<.18f){BeginBattle(World.Encounter(data.zone,nx,Night),false);}else if(steps%5==0)Persist();}
  void StartWith(int i){winUntil=Time.unscaledTime+1;data.team.Add(new Creature(i,3));Record(Ally,true);mode=Mode.Explore;message="Исследуйте высокую траву. Медпункт восстанавливает отряд.";Persist();OpenJourney(2);}
  void Travel(int zone,int x,int y){CancelWalk();pad=false;axis=driftPos=Vector2.zero;transitionAt=Time.unscaledTime;data.zone=zone;cameraInitialized=false;UpdateWeather();data.x=x;data.y=y;map=World.Create(zone);EnsureLandscape();region=World.Region(zone,x);previous=new Vector2(x,y);moveAt=-10;dx=dy=steps=0;mode=Mode.Explore;message="Локация: "+region;Persist();}
  bool Near(int x,int y)=>Mathf.Abs(data.x-x)+Mathf.Abs(data.y-y)<=1;
@@ -75,12 +75,12 @@ public sealed partial class Game : MonoBehaviour {
  Vector2 HeroRenderPosition(){if(pad||driftPos.sqrMagnitude>0)return new Vector2(data.x,data.y)+driftPos;float p=Mathf.Clamp01((Time.unscaledTime-moveAt)/(Mounted?.095f:.13f));return Vector2.Lerp(previous,new Vector2(data.x,data.y),Mathf.SmoothStep(0,1,p));}
  void UpdateCamera(){Vector2 pos=HeroRenderPosition()+axis*1.35f;Vector2 goal=new Vector2(Mathf.Clamp(pos.x-9,0,MapW-19),Mathf.Clamp(pos.y-6,0,MapH-12));if(!cameraInitialized||cameraZone!=data.zone||(cameraOrigin-goal).sqrMagnitude>9){cameraOrigin=goal;cameraVelocity=Vector2.zero;cameraZone=data.zone;cameraInitialized=true;}else cameraOrigin=Vector2.SmoothDamp(cameraOrigin,goal,ref cameraVelocity,.13f,25f,Time.unscaledDeltaTime);cameraOrigin.x=Mathf.Clamp(cameraOrigin.x,0,MapW-19);cameraOrigin.y=Mathf.Clamp(cameraOrigin.y,0,MapH-12);float clock=data.worldSteps%240/240f;float targetShade=Mathf.Abs(Mathf.Cos(clock*2*Mathf.PI));dayShade=Mathf.MoveTowards(dayShade,targetShade,Time.unscaledDeltaTime*2);nightBlend=Mathf.MoveTowards(nightBlend,Night?1:0,Time.unscaledDeltaTime*1.6f);}
  void Update(){if(mode!=Mode.Explore||chartOpen||home||conversation){axis=Vector2.zero;pad=false;}if(chartOpen){dx=dy=0;return;}if(home||conversation)return;if(mode==Mode.Pair){PairTick();return;}if(mode==Mode.Explore)UpdateCamera();if(Celebrating){dx=dy=0;return;}if(mode==Mode.Explore&&Time.unscaledTime-transitionAt<.6f){dx=dy=0;return;}if(mode==Mode.Battle){if(displayAllyID!=Ally.SpeciesId){displayAllyHP=Ally.HP;displayAllyID=Ally.SpeciesId;}if(displayEnemyID!=enemy.SpeciesId){displayEnemyHP=enemy.HP;displayEnemyID=enemy.SpeciesId;}displayAllyHP=Mathf.MoveTowards(displayAllyHP,Ally.HP,Time.unscaledDeltaTime*90);displayEnemyHP=Mathf.MoveTowards(displayEnemyHP,enemy.HP,Time.unscaledDeltaTime*90);}if(mode==Mode.Battle&&Time.unscaledTime>=replyAt){if(pendingKnockout){pendingKnockout=false;CheckAlly();}
- else if(pendingWin){pendingWin=false;Finish(true);}else if(pendingReply){pendingReply=false;EnemyTurn();}}if(mode!=Mode.Explore){dx=dy=0;return;}if(pad){
+ else if(pendingWin){pendingWin=false;Finish(true);}else if(pendingReply){pendingReply=false;EnemyTurn();}}if(mode!=Mode.Explore){dx=dy=0;return;}WildlifeTick();if(pad){
  float delta=Mathf.Min(.04f,Time.unscaledDeltaTime)*(Mounted?9:6);
  Slide(0,axis.x*delta);Slide(1,axis.y*delta);return;}
  if(walking){WalkStep();return;}if(Time.unscaledTime>=nextMove&&(dx!=0||dy!=0)){Move(dx,dy);nextMove=Time.unscaledTime+(Mounted?.105f:.15f);} }
  void OnApplicationFocus(bool focus){if(!focus){CancelWalk();dx=dy=0;}}
- void Direction(Rect r,string s,int x,int y){GUI.DrawTexture(r,compass[y<0?0:y>0?1:x<0?2:3,dx==x&&dy==y?1:0],ScaleMode.ScaleToFit);if(Time.unscaledTime-transitionAt<.6f)return;var e=Event.current;if((e.type==EventType.MouseDown||e.type==EventType.MouseDrag)&&r.Contains(e.mousePosition)){CancelWalk();if(dx==0&&dy==0)holdStart=Time.unscaledTime;dx=x;dy=y;Move(x,y);nextMove=Time.unscaledTime+.15f;e.Use();}}
+ void Direction(Rect r,string s,int x,int y){GUI.DrawTexture(r,compass[y<0?0:y>0?1:x<0?2:3,dx==x&&dy==y?1:0],ScaleMode.ScaleToFit);if(Time.unscaledTime-transitionAt<.6f)return;var e=Event.current;if(e.type==EventType.MouseDown&&r.Contains(e.mousePosition)){CancelWalk();if(dx==0&&dy==0)holdStart=Time.unscaledTime;dx=x;dy=y;Move(x,y);nextMove=Time.unscaledTime+.15f;e.Use();}}
  void Styles(){if(title!=null)return;title=new GUIStyle(GUI.skin.label){fontSize=26,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter,wordWrap=true};title.normal.textColor=Art.C("f4e8cc");label=new GUIStyle(GUI.skin.label){fontSize=17,wordWrap=true};label.normal.textColor=Art.C("e5eee2");
  panelStyle=new GUIStyle(GUI.skin.box){border=new RectOffset(12,12,12,12),padding=new RectOffset(0,0,0,0)};panelStyle.normal.background=panelTexture;
  cardStyle=new GUIStyle(panelStyle);
@@ -120,7 +120,7 @@ public sealed partial class Game : MonoBehaviour {
         float offset=sun?Mathf.Cos(data.worldSteps%240*Mathf.PI/120f)*15:0;
         GUI.DrawTexture(new Rect(px-31+offset,py-10,62,shadowLength),sun?longShadow:shortShadow);}}
    for(int wy=minY;wy<=maxY;wy++){
-      if(outdoor)for(int rx=Mathf.Max(1,minX-4);rx<=maxX;rx++)Roam(rx,wy,new Rect((rx-ox)*38,(wy-oy)*38,38,38));
+      if(outdoor)HerdRow(wy,ox,oy);
       if(outdoor&&wy==Resident.y)DrawResident(ox,oy);if(outdoor&&wy==Guest.y)DrawGuest(ox,oy);
       if(!heroDrawn&&pos.y<wy){DrawHero(pos,ox,oy,frame);heroDrawn=true;}
       // Paint the previous row's fringe just after the traveller's boots.

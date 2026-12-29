@@ -77,6 +77,21 @@ namespace Entermon {
             var farm=new Journey{mail=5,huntGoal=7};
             if(farm.Armor(3)!=1||farm.Armor(13)!=8||farm.ClaimHunt(1,6)||!farm.ClaimHunt(1,7)||farm.ClaimHunt(1,8))
                 throw new BuildFailedException("Guild or armor regression");
+            var habitat=new Habitat();
+            var grove=new int[11,11];
+            var den=new Vector2Int(4,5);
+            var visitor=new Vector2Int(7,5);
+            grove[5,5]=3;
+            var hunter=den;
+            for(int step=0;step<6;step++){
+                var next=habitat.Next(grove,den,hunter,visitor,1,0);
+                if(!Habitat.Clear(grove,next.x,next.y)||System.Math.Abs(next.x-hunter.x)+System.Math.Abs(next.y-hunter.y)>1)
+                    throw new BuildFailedException("Wildlife crossed water");
+                hunter=next;
+            }
+            if(System.Math.Abs(hunter.x-7)+System.Math.Abs(hunter.y-5)!=1)throw new BuildFailedException("Hunter detour");
+            var shy=habitat.Next(grove,den,den,visitor,2,0);
+            if(System.Math.Abs(shy.x-7)+System.Math.Abs(shy.y-5)<=3)throw new BuildFailedException("Shy animal did not flee");
             int pathsFound=0;
             foreach(int z in new[]{0,3,5,6,8}){
                 var forest=World.Create(z);
